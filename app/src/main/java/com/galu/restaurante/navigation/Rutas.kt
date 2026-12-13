@@ -21,3 +21,11 @@ data object PlatosRuta
 
 @Serializable
 data object AjustesRuta
+
+/** Crear (id nulo) o editar un plato. */
+@Serializable
+data class PlatoEditRuta(val id: Long? = null)
+
+/** Primer uso de Platos, abierto desde el menú ⋮ («Agregar desde catálogo boliviano»). */
+@Serializable
+data object OnboardingPlatosRuta

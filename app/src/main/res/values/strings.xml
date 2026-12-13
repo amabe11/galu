@@ -38,6 +38,69 @@
     <string name="crear_opcion">Crear «%1$s»</string>
     <string name="sin_resultados">No hay resultados</string>
 
+    <!-- Comunes -->
+    <string name="guardar">Guardar</string>
+    <string name="guardado">Guardado</string>
+    <string name="borrar">Borrar</string>
+    <string name="desactivar">Desactivar</string>
+    <string name="omitir">Omitir</string>
+    <string name="activo">Activo</string>
+    <string name="inactivo">Inactivo</string>
+    <string name="mostrar_inactivos">Mostrar inactivos</string>
+    <string name="mas_opciones">Más opciones</string>
+    <string name="buscar">Buscar</string>
+    <string name="cerrar_busqueda">Cerrar búsqueda</string>
+    <string name="borrar_busqueda">Borrar búsqueda</string>
+    <string name="no_se_puede_borrar">No se puede borrar</string>
+    <string name="sin_precio">Sin precio</string>
+
+    <!-- Platos -->
+    <string name="platos_vacio">Todavía no hay platos en el menú</string>
+    <string name="platos_sin_resultados">No hay platos con ese filtro</string>
+    <string name="platos_buscar">Buscar plato</string>
+    <string name="platos_todas">Todas</string>
+    <string name="platos_agregar_catalogo">Agregar desde catálogo boliviano</string>
+    <plurals name="platos_sin_precio">
+        <item quantity="one">%1$d plato sin precio</item>
+        <item quantity="other">%1$d platos sin precio</item>
+    </plurals>
+    <string name="plato_nuevo">Nuevo plato</string>
+    <string name="plato_editar">Editar plato</string>
+    <string name="plato_nombre">Nombre</string>
+    <string name="plato_categoria">Categoría</string>
+    <string name="plato_precio">Precio</string>
+    <string name="plato_descripcion">Descripción (opcional)</string>
+    <string name="foto_galeria">Galería</string>
+    <string name="foto_camara">Cámara</string>
+    <string name="foto_quitar">Quitar</string>
+    <string name="plato_error_nombre">Escribe el nombre del plato</string>
+    <string name="plato_error_nombre_repetido">Ya existe un plato con ese nombre</string>
+    <string name="plato_error_categoria">Elige o escribe una categoría</string>
+    <string name="plato_error_precio">Escribe un precio mayor que 0</string>
+    <string name="plato_error_foto">No se pudo cargar la foto</string>
+    <string name="plato_sin_camara">No hay una app de cámara en este celular</string>
+    <string name="plato_borrar_titulo">¿Borrar «%1$s»?</string>
+    <string name="plato_borrar_mensaje">El plato y su foto se borran para siempre.</string>
+    <string name="plato_tiene_historial">Este plato está en pedidos; solo se puede desactivar</string>
+    <string name="plato_borrado">Se borró «%1$s»</string>
+    <string name="plato_desactivado">Se desactivó «%1$s»</string>
+
+    <!-- Primer uso de Platos -->
+    <string name="primer_uso_titulo">Elige tus platos</string>
+    <string name="primer_uso_precios_titulo">Pon los precios</string>
+    <string name="primer_uso_explicacion">Marca los platos que sirves. Después puedes cambiarlos o agregar otros.</string>
+    <string name="primer_uso_elegir_todos">Elegir todos</string>
+    <string name="primer_uso_precios_explicacion">Si todavía no sabes un precio, déjalo vacío: el plato queda «Sin precio».</string>
+    <string name="primer_uso_catalogo_completo">Ya tienes todos los platos del catálogo</string>
+    <plurals name="primer_uso_siguiente">
+        <item quantity="one">Siguiente (%1$d)</item>
+        <item quantity="other">Siguiente (%1$d)</item>
+    </plurals>
+    <plurals name="primer_uso_creados">
+        <item quantity="one">Se agregó %1$d plato</item>
+        <item quantity="other">Se agregaron %1$d platos</item>
+    </plurals>
+
     <!-- Enums (ESPECIFICACION §4.3) -->
     <string name="tipo_unidad_peso">Peso</string>
     <string name="tipo_unidad_volumen">Volumen</string>

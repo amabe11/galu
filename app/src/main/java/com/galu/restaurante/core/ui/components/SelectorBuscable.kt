@@ -1,5 +1,6 @@
 package com.galu.restaurante.core.ui.components
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.DropdownMenuItem
@@ -64,7 +65,9 @@ fun <T> SelectorBuscable(
             isError = error != null,
             supportingText = error?.let { { Text(it) } },
             singleLine = true,
-            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
+            modifier = Modifier
+                .fillMaxWidth()
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
         )
         ExposedDropdownMenu(
             expanded = expandido,

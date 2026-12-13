@@ -171,7 +171,8 @@ Proyecto en `C:\Users\alejo\Documents\galu-app`. `JAVA_HOME` apunta a un JDK 25 
 - Fases terminadas:
   - 0 (entorno: AGP 9.5.3, Gradle 9.6.0, compileSdk 37, proyecto en `galu-app`).
   - 1 (base: dependencias, tema, navegación, base de datos v1 con datos iniciales, dominio, componentes y ajustes).
-- Siguiente fase: 2.
+  - 2 (platos: lista, edición con fotos de galería y cámara, primer uso con el catálogo).
+- Siguiente fase: 3.
 - ¿Ya se usa la app con datos reales?: no.
 - Notas:
   - AGP 9.5.3 trae **Kotlin 2.2.10**. Las bibliotecas que en su versión más nueva exigen Kotlin 2.3 o más quedaron en su última versión compatible: Hilt 2.59.2, kotlinx-serialization-json 1.9.0 y Coil 3.3.0. KSP 2.3.15 funciona. Antes de subir una versión, revisar qué `kotlin-stdlib` pide.
@@ -182,3 +183,10 @@ Proyecto en `C:\Users\alejo\Documents\galu-app`. `JAVA_HOME` apunta a un JDK 25 
   - `Fechas.semanasDelMes` recorta las semanas a los días del mes.
   - Búsquedas sin distinguir mayúsculas ni tildes: `core/domain/Textos`.
   - `SelectorPeriodo` usa la lógica de `core/domain/Periodo`.
+  - Snackbar global: los ViewModel publican en `core/ui/Mensajes` (inyectable) y `AppNavHost` lo muestra. Sirve para «Guardado» después de volver atrás.
+  - Resultados comunes: `core/data/ResultadoGuardado` (con `NombreRepetido`) y `core/data/ResultadoBorrado`.
+  - Para volver atrás, usar `volverDesde(entrada)` en `AppNavHost`: solo actúa si la pantalla está visible, así un doble toque no saca la pestaña.
+  - Fotos: una foto elegida queda «pendiente» hasta guardar. La anterior se borra al guardar, y la pendiente al salir sin guardar (mediante el `CoroutineScope` `@AlcanceApp`). Las fotos de platos nuevos se guardan como `plato_nuevo_*` y se renombran con el id al guardar.
+  - Búsqueda de platos en memoria con `Textos` (sin tildes). `PlatoDao.buscar` y `PlatosRepository.buscar` existen, pero todavía no se usan: usarlos en la Fase 5 o borrarlos.
+  - Tests: `prueba/MainDispatcherRule` y `prueba/Prueba.kt` (base en memoria y reloj fijo). En Windows, cerrar los streams en los tests, porque un archivo abierto no se puede renombrar.
+  - El selector de fotos del emulador se traba desde la segunda vez que se abre (problema del emulador, no de la app).

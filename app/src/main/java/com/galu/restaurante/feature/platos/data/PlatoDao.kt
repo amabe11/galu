@@ -23,4 +23,33 @@ interface PlatoDao {
 
     @Query("SELECT * FROM platos ORDER BY nombre COLLATE NOCASE")
     fun observarTodos(): Flow<List<PlatoEntity>>
+
+    /** Platos ordenados por categoría y nombre; los inactivos solo si [incluirInactivos]. */
+    @Query(
+        "SELECT * FROM platos WHERE :incluirInactivos OR activo = 1 " +
+            "ORDER BY categoria COLLATE NOCASE, nombre COLLATE NOCASE",
+    )
+    fun observar(incluirInactivos: Boolean): Flow<List<PlatoEntity>>
+
+    @Query("SELECT * FROM platos WHERE id = :id")
+    fun observarPorId(id: Long): Flow<PlatoEntity?>
+
+    /** Platos cuyo nombre contiene [texto], sin distinguir mayúsculas. */
+    @Query("SELECT * FROM platos WHERE nombre LIKE '%' || :texto || '%' ORDER BY nombre COLLATE NOCASE")
+    suspend fun buscar(texto: String): List<PlatoEntity>
+
+    /** Categorías usadas, sin repetir (sin distinguir mayúsculas). */
+    @Query(
+        "SELECT categoria FROM platos GROUP BY categoria COLLATE NOCASE " +
+            "ORDER BY categoria COLLATE NOCASE",
+    )
+    fun categorias(): Flow<List<String>>
+
+    /** Si otro plato (distinto de [excluirId]) ya tiene ese nombre, sin distinguir mayúsculas. */
+    @Query("SELECT EXISTS(SELECT 1 FROM platos WHERE nombre = :nombre COLLATE NOCASE AND id != :excluirId)")
+    suspend fun existeNombre(nombre: String, excluirId: Long): Boolean
+
+    /** Cantidad de ítems de pedidos que usan el plato. */
+    @Query("SELECT COUNT(*) FROM pedido_items WHERE platoId = :platoId")
+    suspend fun contarUsosEnPedidos(platoId: Long): Int
 }
