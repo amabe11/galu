@@ -54,3 +54,22 @@ data object UnidadesRuta
 
 @Serializable
 data class UnidadEditRuta(val id: Long? = null)
+
+@Serializable
+data class EmpleadoEditRuta(val id: Long? = null)
+
+/** Resumen mensual de un empleado. */
+@Serializable
+data class EmpleadoDetalleRuta(val id: Long)
+
+/**
+ * Crear (id nulo) o editar un pago de sueldo. Desde el detalle del empleado llegan ya elegidos
+ * el [empleadoId], el [periodo] («2026-12») y el monto sugerido (el saldo).
+ */
+@Serializable
+data class PagoEditRuta(
+    val id: Long? = null,
+    val empleadoId: Long? = null,
+    val periodo: String? = null,
+    val montoCentavos: Long? = null,
+)

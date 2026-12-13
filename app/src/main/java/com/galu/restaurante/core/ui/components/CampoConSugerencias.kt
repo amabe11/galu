@@ -9,13 +9,16 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
 import com.galu.restaurante.core.domain.Textos
 
 /** Cuántas sugerencias se muestran como máximo. */
@@ -36,6 +39,10 @@ fun CampoConSugerencias(
     modifier: Modifier = Modifier,
 ) {
     var expandido by remember { mutableStateOf(false) }
+    // El campo guarda también la posición del cursor. Si el texto cambia desde afuera (al cargar
+    // el formulario o al elegir una sugerencia), el cursor queda al final del texto nuevo.
+    var valor by remember { mutableStateOf(alFinal(texto)) }
+    LaunchedEffect(texto) { if (valor.text != texto) valor = alFinal(texto) }
     val filtradas = sugerencias
         .filter { Textos.contiene(it, texto) && !Textos.iguales(it, texto) }
         .take(MAXIMO_SUGERENCIAS)
@@ -46,10 +53,13 @@ fun CampoConSugerencias(
         modifier = modifier,
     ) {
         OutlinedTextField(
-            value = texto,
-            onValueChange = {
-                onCambio(it)
-                expandido = true
+            value = valor,
+            onValueChange = { nuevo ->
+                valor = nuevo
+                if (nuevo.text != texto) {
+                    onCambio(nuevo.text)
+                    expandido = true
+                }
             },
             label = { Text(etiqueta) },
             singleLine = true,
@@ -69,6 +79,7 @@ fun CampoConSugerencias(
                 DropdownMenuItem(
                     text = { Text(sugerencia) },
                     onClick = {
+                        valor = alFinal(sugerencia)
                         onCambio(sugerencia)
                         expandido = false
                     },
@@ -77,3 +88,5 @@ fun CampoConSugerencias(
         }
     }
 }
+
+private fun alFinal(texto: String) = TextFieldValue(texto, TextRange(texto.length))

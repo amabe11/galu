@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.galu.restaurante.R
+import com.galu.restaurante.core.ui.ALFA_INACTIVO
 import com.galu.restaurante.core.ui.components.EstadoVacio
 
 /** Unidades de medida con su tipo y equivalencia («1 qq = 46 kg»). */

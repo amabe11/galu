@@ -173,7 +173,8 @@ Proyecto en `C:\Users\alejo\Documents\galu-app`. `JAVA_HOME` apunta a un JDK 25 
   - 1 (base: dependencias, tema, navegación, base de datos v1 con datos iniciales, dominio, componentes y ajustes).
   - 2 (platos: lista, edición con fotos de galería y cámara, primer uso con el catálogo).
   - 3 (insumos, unidades y compras: Gastos › Insumos, formulario de compra, catálogo con historial de precios y unidades).
-- Siguiente fase: 4.
+  - 4 (personal: asistencia diaria con «¿Quién vino?», empleados, detalle mensual con saldo, pagos de sueldo y Gastos › Sueldos).
+- Siguiente fase: 5.
 - ¿Ya se usa la app con datos reales?: no.
 - Notas:
   - AGP 9.5.3 trae **Kotlin 2.2.10**. Las bibliotecas que en su versión más nueva exigen Kotlin 2.3 o más quedaron en su última versión compatible: Hilt 2.59.2, kotlinx-serialization-json 1.9.0 y Coil 3.3.0. KSP 2.3.15 funciona. Antes de subir una versión, revisar qué `kotlin-stdlib` pide.
@@ -197,4 +198,9 @@ Proyecto en `C:\Users\alejo\Documents\galu-app`. `JAVA_HOME` apunta a un JDK 25 
   - Los precios por unidad base se calculan al mostrar, con el factor actual de la unidad: si se edita el factor, cambian también los de compras viejas.
   - `Unidades.parsearCantidad`: con un solo punto, el punto es decimal («0.46»). Es distinto de `Dinero.parsear`.
   - `InsumoDao.buscar` existe y tiene test, pero las pantallas filtran en memoria con `Textos`.
-  - Tests: `prueba/DatosInsumos.kt` crea unidades, insumos y compras de prueba.
+  - Tests: `prueba/DatosInsumos.kt` crea unidades, insumos y compras de prueba; `prueba/DatosPersonal.kt`, empleados, asistencias y pagos.
+  - Fase 5 tiene espacios preparados: `TarjetaAsistencia.pedidos` («Cobró Bs X (n) · Llevó n», hoy siempre nulo) y el parámetro `cobradoEnPedidosCentavos` de `CalculadoraEmpleado.resumenMes` (hoy 0). En el detalle del empleado falta agregar la tarjeta «Cobrado en pedidos del mes». `EmpleadoDao.contarHistorial` ya cuenta los pedidos que llevó, recogió o cobró.
+  - `PagoEmpleadoDao.totalPorDiaEntre` es para los resúmenes de la Fase 6 (todavía sin repositorio que lo use).
+  - `CampoFecha` acepta una fecha nula con `onQuitar` (fecha opcional). `SelectorMes` elige un mes con tope (`maximo`). `ALFA_INACTIVO` está en `core/ui/Estilos.kt`.
+  - En modo Día o Mes, `SelectorPeriodo` no usa `primerDiaSemana`: Asistencia, Sueldos y el detalle del empleado pasan `DayOfWeek.MONDAY`.
+  - Asistencia: las horas se guardan al elegirlas (sin botón «Guardar»). `AsistenciaDao.insertarNuevas` usa IGNORE para no repetir (empleado, fecha); `insertar` sí falla, y lo usa «Deshacer».

@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.galu.restaurante.R
 import com.galu.restaurante.core.ui.components.EstadoVacio
 import com.galu.restaurante.feature.insumos.ui.ComprasScreen
+import com.galu.restaurante.feature.personal.ui.PagosScreen
 
 /** Pestañas de arriba de Finanzas. */
 private enum class TabFinanzas(@param:StringRes val titulo: Int) {
@@ -51,6 +52,8 @@ fun FinanzasScreen(
     onRepetirCompra: (Long) -> Unit,
     onAbrirInsumos: () -> Unit,
     onAbrirUnidades: () -> Unit,
+    onNuevoPago: () -> Unit,
+    onEditarPago: (Long) -> Unit,
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var tipoGasto by rememberSaveable { mutableIntStateOf(0) }
@@ -88,6 +91,7 @@ fun FinanzasScreen(
                         onAbrirInsumos = onAbrirInsumos,
                         onAbrirUnidades = onAbrirUnidades,
                     )
+                    TipoGastoVista.SUELDOS -> PagosScreen(onNuevoPago = onNuevoPago, onEditarPago = onEditarPago)
                     else -> EstadoVacio(stringResource(R.string.disponible_en_fase, vista.fase))
                 }
             } else {

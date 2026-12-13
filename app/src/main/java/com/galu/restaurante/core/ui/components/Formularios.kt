@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
@@ -27,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.galu.restaurante.R
 
@@ -47,12 +49,18 @@ fun BarraGuardar(onGuardar: () -> Unit, habilitado: Boolean) {
     }
 }
 
-/** Fila con un texto y un interruptor, por ejemplo «Activo». */
+/** Fila con un texto y un interruptor, por ejemplo «Activo». Toda la fila cambia el valor. */
 @Composable
 fun FilaInterruptor(texto: String, activo: Boolean, onCambio: (Boolean) -> Unit, modifier: Modifier = Modifier) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier.fillMaxWidth()) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(value = activo, role = Role.Switch, onValueChange = onCambio),
+    ) {
         Text(text = texto, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Switch(checked = activo, onCheckedChange = onCambio)
+        Switch(checked = activo, onCheckedChange = null)
     }
 }
 

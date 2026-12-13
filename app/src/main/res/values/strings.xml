@@ -205,4 +205,85 @@
     <string name="categoria_gasto_transporte">Transporte</string>
     <string name="categoria_gasto_mantenimiento">Mantenimiento y reparaciones</string>
     <string name="categoria_gasto_otro">Otro</string>
+
+    <!-- Fase 4: fechas opcionales y meses -->
+    <string name="sin_fecha">Sin fecha</string>
+    <string name="quitar_fecha">Quitar fecha</string>
+    <string name="mes_anterior">Mes anterior</string>
+    <string name="mes_siguiente">Mes siguiente</string>
+
+    <!-- Fase 4: empleados -->
+    <string name="empleados_vacio">Todavía no registraste empleados</string>
+    <string name="empleados_agregar">Agregar empleado</string>
+    <string name="empleado_nuevo">Nuevo empleado</string>
+    <string name="empleado_editar">Editar empleado</string>
+    <string name="empleado_nombre">Nombre</string>
+    <string name="empleado_telefono">Teléfono</string>
+    <string name="empleado_cargo">Cargo</string>
+    <string name="empleado_sueldo">Sueldo mensual de referencia</string>
+    <string name="empleado_sueldo_ayuda">Opcional. Sirve para calcular cuánto falta pagar cada mes</string>
+    <string name="empleado_fecha_ingreso">Fecha de ingreso (opcional)</string>
+    <string name="empleado_nota">Nota</string>
+    <string name="empleado_error_nombre">Escribe el nombre</string>
+    <string name="empleado_error_sueldo">Escribe un monto mayor que 0 o deja el campo vacío</string>
+    <string name="empleado_llamar">Llamar a %1$s</string>
+    <string name="empleado_borrar_titulo">¿Borrar a «%1$s»?</string>
+    <string name="empleado_borrar_mensaje">Se borrará de la lista de empleados.</string>
+    <string name="empleado_tiene_historial">Este empleado ya tiene asistencias, pagos o pedidos registrados. Puedes desactivarlo: no aparecerá en «¿Quién vino?» ni al elegir empleados, pero su historial se conserva.</string>
+    <string name="empleado_borrado">Se borró a «%1$s»</string>
+    <string name="empleado_desactivado">«%1$s» quedó desactivado</string>
+
+    <!-- Fase 4: asistencia -->
+    <string name="asistencia_quien_vino">¿Quién vino?</string>
+    <string name="asistencia_vacio">Todavía no se anotó a nadie este día</string>
+    <string name="asistencia_llego">Llegó</string>
+    <string name="asistencia_salio">Salió</string>
+    <string name="asistencia_trabajando">Trabajando</string>
+    <string name="asistencia_falta_hora">Falta la hora de llegada o de salida</string>
+    <string name="asistencia_nota">Nota</string>
+    <string name="asistencia_agregar_nota">Agregar nota</string>
+    <string name="asistencia_editar_nota">Editar nota</string>
+    <string name="asistencia_borrar_titulo">¿Quitar a «%1$s» de este día?</string>
+    <string name="asistencia_borrar_mensaje">Se borrará su asistencia con las horas anotadas.</string>
+    <string name="asistencia_borrada">Se borró la asistencia de «%1$s»</string>
+    <string name="asistencia_no_se_pudo_deshacer">No se pudo recuperar la asistencia</string>
+    <string name="asistencia_hoja_vacia">No hay más empleados activos para agregar este día.</string>
+    <string name="asistencia_agregar">Agregar (%1$d)</string>
+    <string name="asistencia_nuevo_empleado">Nuevo empleado</string>
+    <string name="asistencia_nuevo_nombre">Nombre del empleado</string>
+    <string name="asistencia_nuevo_agregar">Crear y agregar</string>
+
+    <!-- Fase 4: pagos de sueldo -->
+    <string name="pagos_vacio">No hay pagos de sueldo este mes</string>
+    <string name="pagos_agregar">Registrar pago</string>
+    <string name="pagos_total_mes">Total del mes</string>
+    <string name="pago_boton">Pago</string>
+    <string name="pago_nuevo">Nuevo pago</string>
+    <string name="pago_editar">Editar pago</string>
+    <string name="pago_empleado">Empleado</string>
+    <string name="pago_fecha">Fecha de pago</string>
+    <string name="pago_monto">Monto</string>
+    <string name="pago_tipo">Tipo de pago</string>
+    <string name="pago_periodo">Mes al que corresponde</string>
+    <string name="pago_periodo_ayuda">Un sueldo pagado entre el 1 y el 10 se sugiere para el mes anterior.</string>
+    <string name="pago_nota">Nota</string>
+    <string name="pago_error_empleado">Elige al empleado</string>
+    <string name="pago_error_monto">Escribe un monto mayor que 0</string>
+    <string name="pago_error_fecha">La fecha no puede ser futura</string>
+    <string name="pago_borrar_titulo">¿Borrar este pago?</string>
+    <string name="pago_borrar_mensaje">Se borrará el pago de %1$s a «%2$s».</string>
+    <string name="pago_borrado">Se borró el pago a «%1$s»</string>
+    <string name="pago_no_se_pudo_deshacer">No se pudo recuperar el pago</string>
+
+    <!-- Fase 4: detalle del empleado -->
+    <string name="empleado_detalle_dias">Días trabajados</string>
+    <string name="empleado_detalle_horas">Horas trabajadas</string>
+    <string name="empleado_detalle_pagos">Pagos de este mes</string>
+    <string name="empleado_detalle_sueldo">Sueldo de referencia</string>
+    <string name="empleado_detalle_sin_sueldo">Sin sueldo de referencia</string>
+    <string name="empleado_detalle_saldo">Falta pagar</string>
+    <string name="empleado_detalle_pagado_completo">Pagado completo</string>
+    <string name="empleado_detalle_sin_dias">No tiene asistencias este mes</string>
+    <string name="empleado_detalle_sin_pagos">No tiene pagos para este mes</string>
+    <string name="empleado_detalle_horas_nota">Solo cuentan los días con hora de llegada y de salida.</string>
 </resources>

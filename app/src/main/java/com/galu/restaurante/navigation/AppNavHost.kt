@@ -42,6 +42,9 @@ import com.galu.restaurante.feature.insumos.ui.InsumosScreen
 import com.galu.restaurante.feature.insumos.ui.UnidadEditScreen
 import com.galu.restaurante.feature.insumos.ui.UnidadesScreen
 import com.galu.restaurante.feature.pedidos.ui.PedidosScreen
+import com.galu.restaurante.feature.personal.ui.EmpleadoDetalleScreen
+import com.galu.restaurante.feature.personal.ui.EmpleadoEditScreen
+import com.galu.restaurante.feature.personal.ui.PagoEditScreen
 import com.galu.restaurante.feature.personal.ui.PersonalScreen
 import com.galu.restaurante.feature.platos.ui.OnboardingPlatosScreen
 import com.galu.restaurante.feature.platos.ui.PlatoEditScreen
@@ -117,9 +120,16 @@ fun AppNavHost(
                     onRepetirCompra = { navController.navigate(CompraEditRuta(copiarDeId = it)) },
                     onAbrirInsumos = { navController.navigate(InsumosRuta) },
                     onAbrirUnidades = { navController.navigate(UnidadesRuta) },
+                    onNuevoPago = { navController.navigate(PagoEditRuta()) },
+                    onEditarPago = { navController.navigate(PagoEditRuta(id = it)) },
                 )
             }
-            composable<PersonalRuta> { PersonalScreen() }
+            composable<PersonalRuta> {
+                PersonalScreen(
+                    onNuevoEmpleado = { navController.navigate(EmpleadoEditRuta()) },
+                    onAbrirEmpleado = { navController.navigate(EmpleadoDetalleRuta(it)) },
+                )
+            }
             composable<PlatosRuta> {
                 PlatosScreen(
                     onNuevoPlato = { navController.navigate(PlatoEditRuta()) },
@@ -159,6 +169,21 @@ fun AppNavHost(
                 )
             }
             composable<UnidadEditRuta> { entrada -> UnidadEditScreen(onVolver = { navController.volverDesde(entrada) }) }
+            composable<EmpleadoEditRuta> { entrada -> EmpleadoEditScreen(onVolver = { navController.volverDesde(entrada) }) }
+            composable<EmpleadoDetalleRuta> { entrada ->
+                val id = entrada.toRoute<EmpleadoDetalleRuta>().id
+                EmpleadoDetalleScreen(
+                    onVolver = { navController.volverDesde(entrada) },
+                    onEditarEmpleado = { navController.navigate(EmpleadoEditRuta(id)) },
+                    onRegistrarPago = { periodo, monto ->
+                        navController.navigate(
+                            PagoEditRuta(empleadoId = id, periodo = periodo.toString(), montoCentavos = monto),
+                        )
+                    },
+                    onEditarPago = { navController.navigate(PagoEditRuta(id = it)) },
+                )
+            }
+            composable<PagoEditRuta> { entrada -> PagoEditScreen(onVolver = { navController.volverDesde(entrada) }) }
             composable<AjustesRuta> { entrada -> AjustesScreen(onVolver = { navController.volverDesde(entrada) }) }
         }
     }

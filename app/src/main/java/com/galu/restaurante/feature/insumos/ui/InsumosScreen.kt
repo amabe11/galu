@@ -47,10 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.galu.restaurante.R
+import com.galu.restaurante.core.ui.ALFA_INACTIVO
 import com.galu.restaurante.core.ui.components.EstadoVacio
-
-/** Opacidad de los elementos inactivos («en gris»). */
-internal const val ALFA_INACTIVO = 0.5f
 
 /** Catálogo de insumos con la última compra de cada uno. */
 @OptIn(ExperimentalMaterial3Api::class)

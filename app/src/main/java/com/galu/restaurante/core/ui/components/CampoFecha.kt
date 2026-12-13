@@ -32,23 +32,27 @@ private const val MILLIS_POR_DIA = 86_400_000L
 /**
  * Campo de fecha que abre el calendario de Material 3.
  * [maxDiasFuturos] = 0 no deja elegir fechas futuras; 7 deja elegir hasta una semana adelante.
+ * Para una fecha opcional, [fecha] puede ser nula y [onQuitar] agrega «Quitar fecha» al calendario.
  */
 @Composable
 fun CampoFecha(
-    fecha: LocalDate,
+    fecha: LocalDate?,
     onFechaChange: (LocalDate) -> Unit,
     etiqueta: String,
     modifier: Modifier = Modifier,
     maxDiasFuturos: Int = 0,
     error: String? = null,
+    onQuitar: (() -> Unit)? = null,
 ) {
+    val clock = LocalClock.current
     var abierto by rememberSaveable { mutableStateOf(false) }
     Box(modifier) {
         OutlinedTextField(
-            value = Fechas.formatoCorto(fecha),
+            value = fecha?.let(Fechas::formatoCorto) ?: "",
             onValueChange = {},
             readOnly = true,
             label = { Text(etiqueta) },
+            placeholder = { Text(stringResource(R.string.sin_fecha)) },
             trailingIcon = { Icon(Icons.Filled.CalendarMonth, contentDescription = stringResource(R.string.elegir_fecha)) },
             isError = error != null,
             supportingText = error?.let { { Text(it) } },
@@ -64,13 +68,21 @@ fun CampoFecha(
     }
     if (abierto) {
         DialogoFecha(
-            fechaInicial = fecha,
+            fechaInicial = fecha ?: LocalDate.now(clock),
             maxDiasFuturos = maxDiasFuturos,
             onAceptar = {
                 abierto = false
                 onFechaChange(it)
             },
             onCancelar = { abierto = false },
+            onQuitar = if (onQuitar != null && fecha != null) {
+                {
+                    abierto = false
+                    onQuitar()
+                }
+            } else {
+                null
+            },
         )
     }
 }
@@ -83,6 +95,7 @@ internal fun DialogoFecha(
     maxDiasFuturos: Int,
     onAceptar: (LocalDate) -> Unit,
     onCancelar: () -> Unit,
+    onQuitar: (() -> Unit)? = null,
 ) {
     val clock = LocalClock.current
     val limite = remember(clock, maxDiasFuturos) { LocalDate.now(clock).plusDays(maxDiasFuturos.toLong()) }
@@ -106,6 +119,7 @@ internal fun DialogoFecha(
             ) { Text(stringResource(R.string.aceptar)) }
         },
         dismissButton = {
+            if (onQuitar != null) TextButton(onClick = onQuitar) { Text(stringResource(R.string.quitar_fecha)) }
             TextButton(onClick = onCancelar) { Text(stringResource(R.string.cancelar)) }
         },
     ) {

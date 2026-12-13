@@ -16,15 +16,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.galu.restaurante.R
-import com.galu.restaurante.core.ui.components.EstadoVacio
 
 private val PESTANAS = listOf(R.string.personal_asistencia, R.string.personal_empleados)
-private const val FASE_PERSONAL = 4
+private const val TAB_ASISTENCIA = 0
 
-/** Personal: Asistencia · Empleados. Se completa en la Fase 4. */
+/** Personal: Asistencia · Empleados. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PersonalScreen() {
+fun PersonalScreen(
+    onNuevoEmpleado: () -> Unit,
+    onAbrirEmpleado: (Long) -> Unit,
+) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.pestana_personal)) }) }) { padding ->
         Column(Modifier.padding(padding)) {
@@ -37,7 +39,11 @@ fun PersonalScreen() {
                     )
                 }
             }
-            EstadoVacio(stringResource(R.string.disponible_en_fase, FASE_PERSONAL))
+            if (tab == TAB_ASISTENCIA) {
+                AsistenciaScreen()
+            } else {
+                EmpleadosScreen(onNuevoEmpleado = onNuevoEmpleado, onAbrirEmpleado = onAbrirEmpleado)
+            }
         }
     }
 }
