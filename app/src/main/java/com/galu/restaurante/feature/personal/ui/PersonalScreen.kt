@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.galu.restaurante.R
+import java.time.LocalDate
 
 private val PESTANAS = listOf(R.string.personal_asistencia, R.string.personal_empleados)
 private const val TAB_ASISTENCIA = 0
@@ -26,6 +27,7 @@ private const val TAB_ASISTENCIA = 0
 fun PersonalScreen(
     onNuevoEmpleado: () -> Unit,
     onAbrirEmpleado: (Long) -> Unit,
+    onAbrirPedidos: (empleadoId: Long, fecha: LocalDate) -> Unit,
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.pestana_personal)) }) }) { padding ->
@@ -40,7 +42,7 @@ fun PersonalScreen(
                 }
             }
             if (tab == TAB_ASISTENCIA) {
-                AsistenciaScreen()
+                AsistenciaScreen(onAbrirPedidos = onAbrirPedidos)
             } else {
                 EmpleadosScreen(onNuevoEmpleado = onNuevoEmpleado, onAbrirEmpleado = onAbrirEmpleado)
             }

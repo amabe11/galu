@@ -2,6 +2,7 @@ package com.galu.restaurante.feature.personal.ui
 
 import androidx.lifecycle.SavedStateHandle
 import com.galu.restaurante.core.data.db.AppDatabase
+import com.galu.restaurante.feature.pedidos.data.PedidosRepository
 import com.galu.restaurante.feature.personal.data.AsistenciaRepository
 import com.galu.restaurante.feature.personal.data.EmpleadosRepository
 import com.galu.restaurante.feature.personal.data.PagosRepository
@@ -9,8 +10,10 @@ import com.galu.restaurante.feature.personal.data.TipoPago
 import com.galu.restaurante.prueba.MainDispatcherRule
 import com.galu.restaurante.prueba.asistencia
 import com.galu.restaurante.prueba.baseEnMemoria
+import com.galu.restaurante.prueba.cliente
 import com.galu.restaurante.prueba.empleado
 import com.galu.restaurante.prueba.pago
+import com.galu.restaurante.prueba.pedido
 import com.galu.restaurante.prueba.relojFijo
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -49,6 +52,7 @@ class EmpleadoDetalleViewModelTest {
             EmpleadosRepository(db.empleadoDao()),
             AsistenciaRepository(db.asistenciaDao()),
             PagosRepository(db.pagoEmpleadoDao()),
+            PedidosRepository(db, db.pedidoDao(), db.platoDao(), relojFijo),
             relojFijo,
         )
         vm.uiState.first { !it.cargando || it.terminado }
@@ -56,6 +60,24 @@ class EmpleadoDetalleViewModelTest {
     }
 
     /** Criterio de aceptación: sueldo de Bs 2.500, adelanto de Bs 500 el 15 y sueldo de Bs 2.000 el 30. */
+    @Test
+    fun cobradoEnPedidos_delMesPorFechaDeCobro() = runTest {
+        val maria = db.empleado("María")
+        val cliente = db.cliente("Tienda Rosa")
+        db.pedido(cliente, diciembre.atDay(7), 6_200, cobradoPorId = maria, montoCobradoCentavos = 6_200, fechaCobro = diciembre.atDay(7))
+        db.pedido(cliente, diciembre.atDay(7), 4_000, cobradoPorId = maria, montoCobradoCentavos = 4_000, fechaCobro = diciembre.atDay(8))
+        db.pedido(cliente, diciembre.atDay(8), 1_500, cobradoPorId = maria, montoCobradoCentavos = 1_500, fechaCobro = diciembre.atDay(8))
+        // Cobrado en noviembre: no es de este mes.
+        db.pedido(cliente, diciembre.atDay(1).minusDays(1), 900, cobradoPorId = maria, montoCobradoCentavos = 900, fechaCobro = diciembre.atDay(1).minusDays(1))
+
+        val estado = viewModel(maria).uiState.value
+        assertEquals(11_700L, estado.resumen!!.cobradoEnPedidosCentavos)
+        assertEquals(
+            listOf(FilaCobroDia(diciembre.atDay(7), "Lun 7", 6_200, 1), FilaCobroDia(diciembre.atDay(8), "Mar 8", 5_500, 2)),
+            estado.cobros,
+        )
+    }
+
     @Test
     fun juan_pagadoCompletoConSusDiasTrabajados() = runTest {
         val juan = db.empleado("Juan Pérez", cargo = "Mesero/a", sueldoCentavos = 250_000)

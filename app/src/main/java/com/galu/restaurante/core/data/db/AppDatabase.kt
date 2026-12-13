@@ -15,9 +15,8 @@ import com.galu.restaurante.feature.insumos.data.UnidadMedidaDao
 import com.galu.restaurante.feature.insumos.data.UnidadMedidaEntity
 import com.galu.restaurante.feature.pedidos.data.ClienteDao
 import com.galu.restaurante.feature.pedidos.data.ClienteEntity
-import com.galu.restaurante.feature.pedidos.data.PedidoExternoDao
+import com.galu.restaurante.feature.pedidos.data.PedidoDao
 import com.galu.restaurante.feature.pedidos.data.PedidoExternoEntity
-import com.galu.restaurante.feature.pedidos.data.PedidoItemDao
 import com.galu.restaurante.feature.pedidos.data.PedidoItemEntity
 import com.galu.restaurante.feature.personal.data.AsistenciaDao
 import com.galu.restaurante.feature.personal.data.AsistenciaEntity
@@ -57,8 +56,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun asistenciaDao(): AsistenciaDao
     abstract fun pagoEmpleadoDao(): PagoEmpleadoDao
     abstract fun clienteDao(): ClienteDao
-    abstract fun pedidoExternoDao(): PedidoExternoDao
-    abstract fun pedidoItemDao(): PedidoItemDao
+    abstract fun pedidoDao(): PedidoDao
     abstract fun cierreDiarioDao(): CierreDiarioDao
     abstract fun gastoOtroDao(): GastoOtroDao
 

@@ -73,3 +73,23 @@ data class PagoEditRuta(
     val periodo: String? = null,
     val montoCentavos: Long? = null,
 )
+
+/**
+ * Crear (id nulo) o editar un pedido. Un pedido nuevo puede traer la [fecha] (epochDay) y el
+ * empleado que lo llevó ([empleadoId]), cuando se crea desde los pedidos de un empleado.
+ */
+@Serializable
+data class PedidoEditRuta(val id: Long? = null, val fecha: Long? = null, val empleadoId: Long? = null)
+
+/** Pedidos que un empleado llevó, recogió o cobró un día (desde Personal). [fecha] en epochDay. */
+@Serializable
+data class PedidosEmpleadoRuta(val empleadoId: Long, val fecha: Long)
+
+@Serializable
+data object ClientesRuta
+
+@Serializable
+data class ClienteDetalleRuta(val id: Long)
+
+@Serializable
+data class ClienteEditRuta(val id: Long? = null)

@@ -2,12 +2,12 @@ package com.galu.restaurante.feature.personal.data
 
 import com.galu.restaurante.core.data.TotalPorDia
 import com.galu.restaurante.core.data.db.AppDatabase
-import com.galu.restaurante.feature.pedidos.data.ClienteEntity
-import com.galu.restaurante.feature.pedidos.data.PedidoExternoEntity
 import com.galu.restaurante.prueba.asistencia
 import com.galu.restaurante.prueba.baseEnMemoria
+import com.galu.restaurante.prueba.cliente
 import com.galu.restaurante.prueba.empleado
 import com.galu.restaurante.prueba.pago
+import com.galu.restaurante.prueba.pedido
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -51,18 +51,16 @@ class EmpleadoYPagoDaoTest {
         val nuevo = db.empleado("Nuevo")
         db.asistencia(juan, diciembre.atDay(7), "08:00", "16:00")
         db.pago(juan, diciembre.atDay(15), 50_000, TipoPago.ADELANTO)
-        val cliente = db.clienteDao().insertar(ClienteEntity(nombre = "Notaría López"))
+        val cliente = db.cliente("Notaría López")
         // María no tiene asistencias ni pagos, pero cobró un pedido.
-        db.pedidoExternoDao().insertar(
-            PedidoExternoEntity(
-                fecha = diciembre.atDay(7),
-                clienteId = cliente,
-                entregadoPorId = juan,
-                cobradoPorId = maria,
-                totalCentavos = 6_200,
-                creadoEn = 0,
-                actualizadoEn = 0,
-            ),
+        db.pedido(
+            cliente,
+            diciembre.atDay(7),
+            6_200,
+            entregadoPorId = juan,
+            cobradoPorId = maria,
+            montoCobradoCentavos = 6_200,
+            fechaCobro = diciembre.atDay(7),
         )
 
         assertEquals(3, db.empleadoDao().contarHistorial(juan))

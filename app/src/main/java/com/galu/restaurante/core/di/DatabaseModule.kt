@@ -10,8 +10,7 @@ import com.galu.restaurante.feature.insumos.data.CompraInsumoDao
 import com.galu.restaurante.feature.insumos.data.InsumoDao
 import com.galu.restaurante.feature.insumos.data.UnidadMedidaDao
 import com.galu.restaurante.feature.pedidos.data.ClienteDao
-import com.galu.restaurante.feature.pedidos.data.PedidoExternoDao
-import com.galu.restaurante.feature.pedidos.data.PedidoItemDao
+import com.galu.restaurante.feature.pedidos.data.PedidoDao
 import com.galu.restaurante.feature.personal.data.AsistenciaDao
 import com.galu.restaurante.feature.personal.data.EmpleadoDao
 import com.galu.restaurante.feature.personal.data.PagoEmpleadoDao
@@ -44,8 +43,7 @@ object DatabaseModule {
     @Provides fun provideAsistenciaDao(db: AppDatabase): AsistenciaDao = db.asistenciaDao()
     @Provides fun providePagoEmpleadoDao(db: AppDatabase): PagoEmpleadoDao = db.pagoEmpleadoDao()
     @Provides fun provideClienteDao(db: AppDatabase): ClienteDao = db.clienteDao()
-    @Provides fun providePedidoExternoDao(db: AppDatabase): PedidoExternoDao = db.pedidoExternoDao()
-    @Provides fun providePedidoItemDao(db: AppDatabase): PedidoItemDao = db.pedidoItemDao()
+    @Provides fun providePedidoDao(db: AppDatabase): PedidoDao = db.pedidoDao()
     @Provides fun provideCierreDiarioDao(db: AppDatabase): CierreDiarioDao = db.cierreDiarioDao()
     @Provides fun provideGastoOtroDao(db: AppDatabase): GastoOtroDao = db.gastoOtroDao()
 }

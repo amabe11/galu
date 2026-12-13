@@ -174,7 +174,8 @@ Proyecto en `C:\Users\alejo\Documents\galu-app`. `JAVA_HOME` apunta a un JDK 25 
   - 2 (platos: lista, edición con fotos de galería y cámara, primer uso con el catálogo).
   - 3 (insumos, unidades y compras: Gastos › Insumos, formulario de compra, catálogo con historial de precios y unidades).
   - 4 (personal: asistencia diaria con «¿Quién vino?», empleados, detalle mensual con saldo, pagos de sueldo y Gastos › Sueldos).
-- Siguiente fase: 5.
+  - 5 (pedidos de afuera: lista con filtros y acciones rápidas, formulario con platos o total rápido, clientes con deuda, pedidos en Asistencia y en el detalle del empleado).
+- Siguiente fase: 6.
 - ¿Ya se usa la app con datos reales?: no.
 - Notas:
   - AGP 9.5.3 trae **Kotlin 2.2.10**. Las bibliotecas que en su versión más nueva exigen Kotlin 2.3 o más quedaron en su última versión compatible: Hilt 2.59.2, kotlinx-serialization-json 1.9.0 y Coil 3.3.0. KSP 2.3.15 funciona. Antes de subir una versión, revisar qué `kotlin-stdlib` pide.
@@ -189,7 +190,7 @@ Proyecto en `C:\Users\alejo\Documents\galu-app`. `JAVA_HOME` apunta a un JDK 25 
   - Resultados comunes: `core/data/ResultadoGuardado` (con `NombreRepetido`) y `core/data/ResultadoBorrado`.
   - Para volver atrás, usar `volverDesde(entrada)` en `AppNavHost`: solo actúa si la pantalla está visible, así un doble toque no saca la pestaña.
   - Fotos: una foto elegida queda «pendiente» hasta guardar. La anterior se borra al guardar, y la pendiente al salir sin guardar (mediante el `CoroutineScope` `@AlcanceApp`). Las fotos de platos nuevos se guardan como `plato_nuevo_*` y se renombran con el id al guardar.
-  - Búsqueda de platos en memoria con `Textos` (sin tildes). `PlatoDao.buscar` y `PlatosRepository.buscar` existen, pero todavía no se usan: usarlos en la Fase 5 o borrarlos.
+  - Búsquedas de platos y clientes en memoria con `Textos` (sin tildes). `PlatoDao.buscar` se borró en la Fase 5.
   - Tests: `prueba/MainDispatcherRule` y `prueba/Prueba.kt` (base en memoria y reloj fijo). En Windows, cerrar los streams en los tests, porque un archivo abierto no se puede renombrar.
   - El selector de fotos del emulador se traba desde la segunda vez que se abre (problema del emulador, no de la app).
   - Snackbar con botón: `Mensajes.mostrarConAccion` con `AccionMensaje`. La acción corre en `@AlcanceApp`, así «Deshacer» funciona aunque la pantalla ya se haya cerrado. Ejemplo: `feature/insumos/ui/BorrarCompra.kt`. Usar el mismo patrón para los demás registros (pagos, pedidos, cierres…).
@@ -199,8 +200,13 @@ Proyecto en `C:\Users\alejo\Documents\galu-app`. `JAVA_HOME` apunta a un JDK 25 
   - `Unidades.parsearCantidad`: con un solo punto, el punto es decimal («0.46»). Es distinto de `Dinero.parsear`.
   - `InsumoDao.buscar` existe y tiene test, pero las pantallas filtran en memoria con `Textos`.
   - Tests: `prueba/DatosInsumos.kt` crea unidades, insumos y compras de prueba; `prueba/DatosPersonal.kt`, empleados, asistencias y pagos.
-  - Fase 5 tiene espacios preparados: `TarjetaAsistencia.pedidos` («Cobró Bs X (n) · Llevó n», hoy siempre nulo) y el parámetro `cobradoEnPedidosCentavos` de `CalculadoraEmpleado.resumenMes` (hoy 0). En el detalle del empleado falta agregar la tarjeta «Cobrado en pedidos del mes». `EmpleadoDao.contarHistorial` ya cuenta los pedidos que llevó, recogió o cobró.
   - `PagoEmpleadoDao.totalPorDiaEntre` es para los resúmenes de la Fase 6 (todavía sin repositorio que lo use).
   - `CampoFecha` acepta una fecha nula con `onQuitar` (fecha opcional). `SelectorMes` elige un mes con tope (`maximo`). `ALFA_INACTIVO` está en `core/ui/Estilos.kt`.
   - En modo Día o Mes, `SelectorPeriodo` no usa `primerDiaSemana`: Asistencia, Sueldos y el detalle del empleado pasan `DayOfWeek.MONDAY`.
   - Asistencia: las horas se guardan al elegirlas (sin botón «Guardar»). `AsistenciaDao.insertarNuevas` usa IGNORE para no repetir (empleado, fecha); `insertar` sí falla, y lo usa «Deshacer».
+  - Pedidos: un solo `PedidoDao` (pedido + ítems en una transacción). `PedidoDao.cobradoEnFecha` y `cobradoPorDiaEntre` son para la Fase 6, solo como control: lo cobrado en pedidos **nunca** se suma a los ingresos.
+  - Estados de un pedido (por entregar, vajilla por recoger, por cobrar) y totales: `core/domain/CalculadoraPedido`.
+  - Selectores de empleado: `OpcionEmpleado` y `opcionesEmpleado` (primero «Sin indicar», luego los que vinieron ese día y después los demás).
+  - `PedidosScreen` sirve también para «Pedidos de X» (desde Personal): lee `empleadoId` y `fecha` del `SavedStateHandle`. `DIAS_FUTUROS_PEDIDOS` = 7.
+  - Componentes nuevos: `FilaCasilla` (casilla con texto) en `Formularios.kt` y `core/ui/marcarTelefono`.
+  - Tests: `prueba/DatosPedidos.kt` crea platos, clientes y pedidos de prueba.

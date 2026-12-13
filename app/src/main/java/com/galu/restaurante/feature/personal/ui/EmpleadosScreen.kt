@@ -1,9 +1,5 @@
 package com.galu.restaurante.feature.personal.ui
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +33,7 @@ import com.galu.restaurante.R
 import com.galu.restaurante.core.ui.ALFA_INACTIVO
 import com.galu.restaurante.core.ui.components.EstadoVacio
 import com.galu.restaurante.core.ui.components.FilaInterruptor
+import com.galu.restaurante.core.ui.marcarTelefono
 
 /** Espacio al final de la lista para que el botón flotante no tape al último empleado. */
 private val ESPACIO_FAB = 88.dp
@@ -80,7 +77,7 @@ fun EmpleadosScreen(
                                 ?.let { partes -> { Text(partes.joinToString(" · ")) } },
                             trailingContent = fila.telefono?.let { telefono ->
                                 {
-                                    IconButton(onClick = { llamar(context, telefono) }) {
+                                    IconButton(onClick = { marcarTelefono(context, telefono) }) {
                                         Icon(
                                             Icons.Filled.Call,
                                             contentDescription = stringResource(R.string.empleado_llamar, fila.nombre),
@@ -104,15 +101,5 @@ fun EmpleadosScreen(
                     .padding(16.dp),
             ) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.empleado_nuevo)) }
         }
-    }
-}
-
-/** Abre el marcador del teléfono con el número escrito; no hace falta ningún permiso. */
-private fun llamar(context: Context, telefono: String) {
-    val intent = Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", telefono, null))
-    try {
-        context.startActivity(intent)
-    } catch (_: ActivityNotFoundException) {
-        // Un celular sin marcador (por ejemplo, una tablet): no se hace nada.
     }
 }

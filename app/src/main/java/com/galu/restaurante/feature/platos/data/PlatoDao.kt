@@ -34,10 +34,6 @@ interface PlatoDao {
     @Query("SELECT * FROM platos WHERE id = :id")
     fun observarPorId(id: Long): Flow<PlatoEntity?>
 
-    /** Platos cuyo nombre contiene [texto], sin distinguir mayúsculas. */
-    @Query("SELECT * FROM platos WHERE nombre LIKE '%' || :texto || '%' ORDER BY nombre COLLATE NOCASE")
-    suspend fun buscar(texto: String): List<PlatoEntity>
-
     /** Categorías usadas, sin repetir (sin distinguir mayúsculas). */
     @Query(
         "SELECT categoria FROM platos GROUP BY categoria COLLATE NOCASE " +

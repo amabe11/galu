@@ -28,8 +28,6 @@ class PlatosRepository @Inject constructor(
 
     fun categorias(): Flow<List<String>> = dao.categorias()
 
-    suspend fun buscar(texto: String): List<PlatoEntity> = dao.buscar(texto.trim())
-
     /**
      * Inserta (id 0) o actualiza el plato. Limpia los textos, pone las fechas y revisa que el
      * nombre no se repita. Si la foto cambió, borra el archivo de la foto anterior.

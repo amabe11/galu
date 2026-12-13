@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -61,6 +62,21 @@ fun FilaInterruptor(texto: String, activo: Boolean, onCambio: (Boolean) -> Unit,
     ) {
         Text(text = texto, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Switch(checked = activo, onCheckedChange = null)
+    }
+}
+
+/** Fila con una casilla y un texto, por ejemplo «También se cobró». Toda la fila cambia el valor. */
+@Composable
+fun FilaCasilla(texto: String, marcada: Boolean, onCambio: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(value = marcada, role = Role.Checkbox, onValueChange = onCambio),
+    ) {
+        Checkbox(checked = marcada, onCheckedChange = null)
+        Text(text = texto, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
     }
 }
 

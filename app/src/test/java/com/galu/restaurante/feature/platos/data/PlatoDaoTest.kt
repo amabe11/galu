@@ -1,10 +1,10 @@
 package com.galu.restaurante.feature.platos.data
 
 import com.galu.restaurante.core.data.db.AppDatabase
-import com.galu.restaurante.feature.pedidos.data.ClienteEntity
-import com.galu.restaurante.feature.pedidos.data.PedidoExternoEntity
-import com.galu.restaurante.feature.pedidos.data.PedidoItemEntity
 import com.galu.restaurante.prueba.baseEnMemoria
+import com.galu.restaurante.prueba.cliente
+import com.galu.restaurante.prueba.item
+import com.galu.restaurante.prueba.pedido
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -58,16 +58,6 @@ class PlatoDaoTest {
     }
 
     @Test
-    fun buscar_sinDistinguirMayusculas() = runTest {
-        plato("Silpancho", "Platos")
-        plato("Pique a lo macho", "Platos")
-
-        assertEquals(listOf("Silpancho"), dao.buscar("SILP").map { it.nombre })
-        assertEquals(listOf("Pique a lo macho", "Silpancho"), dao.buscar("cho").map { it.nombre })
-        assertTrue(dao.buscar("chairo").isEmpty())
-    }
-
-    @Test
     fun categorias_distintasSinDistinguirMayusculas() = runTest {
         plato("Chairo", "Sopas")
         plato("Sopa de maní", "sopas")
@@ -91,18 +81,11 @@ class PlatoDaoTest {
     fun contarUsosEnPedidos() = runTest {
         val silpancho = plato("Silpancho", "Platos")
         val chairo = plato("Chairo", "Sopas")
-        val cliente = db.clienteDao().insertar(ClienteEntity(nombre = "Notaría López"))
-        val pedido = db.pedidoExternoDao().insertar(
-            PedidoExternoEntity(
-                fecha = LocalDate.of(2026, 12, 7),
-                clienteId = cliente,
-                totalCentavos = 5000,
-                creadoEn = 0,
-                actualizadoEn = 0,
-            ),
-        )
-        db.pedidoItemDao().insertar(
-            PedidoItemEntity(pedidoId = pedido, platoId = silpancho, nombrePlato = "Silpancho", precioUnitarioCentavos = 2500, cantidad = 2),
+        db.pedido(
+            db.cliente("Notaría López"),
+            LocalDate.of(2026, 12, 7),
+            5000,
+            items = listOf(item(silpancho, "Silpancho", 2500, 2)),
         )
 
         assertEquals(1, dao.contarUsosEnPedidos(silpancho))

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.galu.restaurante.core.domain.Horas
 import com.galu.restaurante.core.ui.Mensajes
+import com.galu.restaurante.feature.pedidos.data.PedidosRepository
 import com.galu.restaurante.feature.personal.data.AsistenciaDetalle
 import com.galu.restaurante.feature.personal.data.AsistenciaRepository
 import com.galu.restaurante.feature.personal.data.EmpleadoEntity
@@ -33,9 +34,13 @@ enum class AvisoHoras {
     FALTA_HORA,
 }
 
+/** Lo que un empleado cobró y llevó en pedidos de afuera un día (ESPECIFICACION §5.8). */
+data class PedidosDelDia(val cobradoCentavos: Long = 0, val cobrados: Int = 0, val llevados: Int = 0)
+
 /** Tarjeta de un empleado en la asistencia del día. */
 data class TarjetaAsistencia(
     val id: Long,
+    val empleadoId: Long,
     val empleadoNombre: String,
     val cargo: String?,
     val entrada: LocalTime?,
@@ -44,8 +49,8 @@ data class TarjetaAsistencia(
     val duracion: String?,
     val aviso: AvisoHoras?,
     val nota: String?,
-    /** «Cobró Bs X (n) · Llevó n»: se completa en la Fase 5 con los pedidos de afuera. */
-    val pedidos: String? = null,
+    /** «Cobró Bs X (n) · Llevó n». No se suma a ningún total: ya está dentro del cierre del día. */
+    val pedidos: PedidosDelDia = PedidosDelDia(),
 )
 
 data class AsistenciaUiState(
@@ -75,6 +80,7 @@ private data class Interfaz(
 class AsistenciaViewModel @Inject constructor(
     private val asistencia: AsistenciaRepository,
     private val empleados: EmpleadosRepository,
+    pedidos: PedidosRepository,
     private val mensajes: Mensajes,
     private val clock: Clock,
 ) : ViewModel() {
@@ -90,7 +96,11 @@ class AsistenciaViewModel @Inject constructor(
                 asistencia.observarPorFecha(dia),
                 empleados.observar(incluirInactivos = false),
                 interfaz,
-            ) { delDia, activos, ui ->
+                pedidos.cobradoPorEmpleadoEnFecha(dia),
+                pedidos.llevadosPorEmpleadoEnFecha(dia),
+            ) { delDia, activos, ui, cobrados, llevados ->
+                val cobradoPor = cobrados.associateBy { it.empleadoId }
+                val llevadosPor = llevados.associate { it.empleadoId to it.cantidad }
                 val esHoy = dia == hoy
                 val presentes = delDia.map { it.asistencia.empleadoId }.toSet()
                 val candidatos = activos.filter { it.id !in presentes }
@@ -98,7 +108,15 @@ class AsistenciaViewModel @Inject constructor(
                     cargando = false,
                     fecha = dia,
                     esHoy = esHoy,
-                    tarjetas = delDia.map { tarjetaDe(it, esHoy) },
+                    tarjetas = delDia.map { detalle ->
+                        val id = detalle.asistencia.empleadoId
+                        val cobro = cobradoPor[id]
+                        tarjetaDe(
+                            detalle,
+                            esHoy,
+                            PedidosDelDia(cobro?.totalCentavos ?: 0, cobro?.cantidad ?: 0, llevadosPor[id] ?: 0),
+                        )
+                    },
                     candidatos = candidatos,
                     hojaAbierta = ui.hojaAbierta,
                     seleccion = ui.seleccion.filterTo(mutableSetOf()) { id -> candidatos.any { it.id == id } },
@@ -181,10 +199,15 @@ class AsistenciaViewModel @Inject constructor(
 }
 
 /** Arma la tarjeta: duración si tiene las dos horas, o el aviso que corresponda. */
-internal fun tarjetaDe(detalle: AsistenciaDetalle, esHoy: Boolean): TarjetaAsistencia {
+internal fun tarjetaDe(
+    detalle: AsistenciaDetalle,
+    esHoy: Boolean,
+    pedidos: PedidosDelDia = PedidosDelDia(),
+): TarjetaAsistencia {
     val a = detalle.asistencia
     return TarjetaAsistencia(
         id = a.id,
+        empleadoId = a.empleadoId,
         empleadoNombre = detalle.empleadoNombre,
         cargo = detalle.empleadoCargo,
         entrada = a.horaEntrada,
@@ -192,6 +215,7 @@ internal fun tarjetaDe(detalle: AsistenciaDetalle, esHoy: Boolean): TarjetaAsist
         duracion = Horas.minutosTrabajados(a.horaEntrada, a.horaSalida)?.let(Horas::formatearDuracion),
         aviso = avisoHoras(a.horaEntrada, a.horaSalida, esHoy),
         nota = a.nota,
+        pedidos = pedidos,
     )
 }
 

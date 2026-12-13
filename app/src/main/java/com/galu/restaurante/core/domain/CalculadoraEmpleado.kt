@@ -16,7 +16,7 @@ data class ResumenEmpleado(
     val sueldoCentavos: Long?,
     /** Sueldo − pagos. Nulo si el empleado no tiene sueldo de referencia. */
     val saldoCentavos: Long?,
-    /** Cobrado en pedidos de afuera en el mes (se completa en la Fase 5). */
+    /** Cobrado en pedidos de afuera en el mes (ESPECIFICACION §5.8). No se suma a ningún total. */
     val cobradoEnPedidosCentavos: Long,
 ) {
     /** Tiene sueldo de referencia y ya no se le debe nada. */

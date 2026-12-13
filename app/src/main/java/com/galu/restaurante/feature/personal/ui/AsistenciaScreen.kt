@@ -1,5 +1,6 @@
 package com.galu.restaurante.feature.personal.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,6 +18,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.EventNote
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.EditNote
@@ -54,12 +57,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.galu.restaurante.R
+import com.galu.restaurante.core.domain.Dinero
 import com.galu.restaurante.core.domain.ModoPeriodo
 import com.galu.restaurante.core.ui.components.CampoHora
 import com.galu.restaurante.core.ui.components.DialogoConfirmacion
@@ -67,6 +74,7 @@ import com.galu.restaurante.core.ui.components.EstadoVacio
 import com.galu.restaurante.core.ui.components.SelectorPeriodo
 import com.galu.restaurante.feature.personal.data.EmpleadoEntity
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.LocalTime
 
 /** Espacio al final de la lista para que el botón flotante no tape la última tarjeta. */
@@ -75,6 +83,7 @@ private val ESPACIO_FAB = 88.dp
 /** Personal › Asistencia: una tarjeta por cada empleado que vino el día elegido. */
 @Composable
 fun AsistenciaScreen(
+    onAbrirPedidos: (empleadoId: Long, fecha: LocalDate) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AsistenciaViewModel = hiltViewModel(),
 ) {
@@ -115,6 +124,7 @@ fun AsistenciaScreen(
                             onSalidaAhora = { viewModel.salidaAhora(tarjeta.id) },
                             onNota = { viewModel.editarNota(tarjeta) },
                             onBorrar = { viewModel.pedirBorrar(tarjeta) },
+                            onPedidos = { onAbrirPedidos(tarjeta.empleadoId, estado.fecha) },
                         )
                     }
                 }
@@ -176,6 +186,7 @@ private fun TarjetaAsistenciaItem(
     onSalidaAhora: () -> Unit,
     onNota: () -> Unit,
     onBorrar: () -> Unit,
+    onPedidos: () -> Unit,
 ) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 16.dp)) {
@@ -207,7 +218,7 @@ private fun TarjetaAsistenciaItem(
                     modifier = Modifier.weight(1f),
                 )
             }
-            LineaHoras(tarjeta, Modifier.padding(top = 8.dp, end = 12.dp))
+            LineaHoras(tarjeta, onPedidos, Modifier.padding(top = 4.dp, end = 4.dp))
             tarjeta.nota?.let {
                 Text(
                     text = it,
@@ -242,10 +253,13 @@ private fun ColumnaHora(
     }
 }
 
-/** «7 h 30 min», «Trabajando» o el aviso de que falta una hora; más el espacio de los pedidos (Fase 5). */
+/**
+ * «8 h · Cobró Bs 0,00 (0) · Llevó 1 ›» (ESPECIFICACION §3.3). En vez de la duración puede decir
+ * «Trabajando» o que falta una hora. Al tocarla se abren los pedidos del empleado ese día.
+ */
 @Composable
-private fun LineaHoras(tarjeta: TarjetaAsistencia, modifier: Modifier = Modifier) {
-    val (texto, color) = when {
+private fun LineaHoras(tarjeta: TarjetaAsistencia, onPedidos: () -> Unit, modifier: Modifier = Modifier) {
+    val (horas, color) = when {
         tarjeta.duracion != null -> tarjeta.duracion to MaterialTheme.colorScheme.onSurface
         tarjeta.aviso == AvisoHoras.TRABAJANDO ->
             stringResource(R.string.asistencia_trabajando) to MaterialTheme.colorScheme.primary
@@ -253,9 +267,30 @@ private fun LineaHoras(tarjeta: TarjetaAsistencia, modifier: Modifier = Modifier
             stringResource(R.string.asistencia_falta_hora) to MaterialTheme.colorScheme.error
         else -> null to MaterialTheme.colorScheme.onSurface
     }
-    val linea = listOfNotNull(texto, tarjeta.pedidos).joinToString(" · ")
-    if (linea.isNotEmpty()) {
-        Text(text = linea, style = MaterialTheme.typography.titleSmall, color = color, modifier = modifier)
+    val pedidos = tarjeta.pedidos
+    val textoPedidos = listOfNotNull(
+        stringResource(R.string.asistencia_cobro_pedidos, Dinero.formatear(pedidos.cobradoCentavos), pedidos.cobrados),
+        pedidos.llevados.takeIf { it > 0 }?.let { stringResource(R.string.asistencia_llevo_pedidos, it) },
+    ).joinToString(" · ")
+    val linea = buildAnnotatedString {
+        if (horas != null) {
+            withStyle(SpanStyle(color = color)) { append(horas) }
+            append(" · ")
+        }
+        append(textoPedidos)
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(
+                onClickLabel = stringResource(R.string.asistencia_ver_pedidos, tarjeta.empleadoNombre),
+                onClick = onPedidos,
+            ),
+    ) {
+        Text(text = linea, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
     }
 }
 

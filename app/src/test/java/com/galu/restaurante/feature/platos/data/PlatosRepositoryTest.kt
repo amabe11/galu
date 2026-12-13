@@ -4,11 +4,11 @@ import com.galu.restaurante.core.data.ResultadoBorrado
 import com.galu.restaurante.core.data.ResultadoGuardado
 import com.galu.restaurante.core.data.db.AppDatabase
 import com.galu.restaurante.core.data.files.AlmacenFotos
-import com.galu.restaurante.feature.pedidos.data.ClienteEntity
-import com.galu.restaurante.feature.pedidos.data.PedidoExternoEntity
-import com.galu.restaurante.feature.pedidos.data.PedidoItemEntity
 import com.galu.restaurante.prueba.baseEnMemoria
+import com.galu.restaurante.prueba.cliente
 import com.galu.restaurante.prueba.contexto
+import com.galu.restaurante.prueba.item
+import com.galu.restaurante.prueba.pedido
 import com.galu.restaurante.prueba.relojFijo
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -81,12 +81,11 @@ class PlatosRepositoryTest {
     @Test
     fun borrar_platoConUsos_devuelveTieneHistorialYSigueExistiendo() = runTest {
         val id = guardarNuevo("Silpancho")
-        val cliente = db.clienteDao().insertar(ClienteEntity(nombre = "Notaría López"))
-        val pedido = db.pedidoExternoDao().insertar(
-            PedidoExternoEntity(fecha = LocalDate.of(2026, 12, 7), clienteId = cliente, totalCentavos = 2500, creadoEn = 0, actualizadoEn = 0),
-        )
-        db.pedidoItemDao().insertar(
-            PedidoItemEntity(pedidoId = pedido, platoId = id, nombrePlato = "Silpancho", precioUnitarioCentavos = 2500, cantidad = 1),
+        db.pedido(
+            db.cliente("Notaría López"),
+            LocalDate.of(2026, 12, 7),
+            2500,
+            items = listOf(item(id, "Silpancho", 2500, 1)),
         )
 
         assertEquals(ResultadoBorrado.TieneHistorial, repo.borrar(id))

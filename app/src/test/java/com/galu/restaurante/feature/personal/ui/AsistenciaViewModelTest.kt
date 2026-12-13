@@ -2,6 +2,7 @@ package com.galu.restaurante.feature.personal.ui
 
 import com.galu.restaurante.core.data.db.AppDatabase
 import com.galu.restaurante.core.ui.Mensajes
+import com.galu.restaurante.feature.pedidos.data.PedidosRepository
 import com.galu.restaurante.feature.personal.data.AsistenciaDetalle
 import com.galu.restaurante.feature.personal.data.AsistenciaEntity
 import com.galu.restaurante.feature.personal.data.AsistenciaRepository
@@ -9,7 +10,9 @@ import com.galu.restaurante.feature.personal.data.EmpleadosRepository
 import com.galu.restaurante.prueba.MainDispatcherRule
 import com.galu.restaurante.prueba.asistencia
 import com.galu.restaurante.prueba.baseEnMemoria
+import com.galu.restaurante.prueba.cliente
 import com.galu.restaurante.prueba.empleado
+import com.galu.restaurante.prueba.pedido
 import com.galu.restaurante.prueba.relojFijo
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -51,11 +54,35 @@ class AsistenciaViewModelTest {
         val vm = AsistenciaViewModel(
             AsistenciaRepository(db.asistenciaDao()),
             EmpleadosRepository(db.empleadoDao()),
+            PedidosRepository(db, db.pedidoDao(), db.platoDao(), relojFijo),
             mensajes,
             relojFijo,
         )
         vm.uiState.first { !it.cargando }
         return vm
+    }
+
+    /** Criterio de aceptación de la Fase 5: María cobró el pedido A y Juan lo llevó. */
+    @Test
+    fun tarjetas_muestranLoCobradoYLlevadoEnPedidos() = runTest {
+        val juan = db.empleado("Juan")
+        val maria = db.empleado("María")
+        db.asistencia(juan, hoy, "08:00", "16:00")
+        db.asistencia(maria, hoy, "07:30", "15:00")
+        val notaria = db.cliente("Notaría López")
+        db.pedido(
+            notaria, hoy, 6_200,
+            entregadoPorId = juan, horaEntrega = "12:45",
+            recogidoPorId = maria, fechaRecojo = hoy,
+            cobradoPorId = maria, montoCobradoCentavos = 6_200, fechaCobro = hoy,
+        )
+        // Un pedido de ayer cobrado hoy por Juan no cuenta como «llevado» hoy, pero sí como cobrado.
+        db.pedido(notaria, hoy.minusDays(1), 4_000, cobradoPorId = juan, montoCobradoCentavos = 4_000, fechaCobro = hoy)
+
+        val tarjetas = viewModel().uiState.value.tarjetas.associateBy { it.empleadoNombre }
+        assertEquals(PedidosDelDia(cobradoCentavos = 6_200, cobrados = 1, llevados = 0), tarjetas["María"]!!.pedidos)
+        assertEquals(PedidosDelDia(cobradoCentavos = 4_000, cobrados = 1, llevados = 1), tarjetas["Juan"]!!.pedidos)
+        assertEquals(juan, tarjetas["Juan"]!!.empleadoId)
     }
 
     @Test

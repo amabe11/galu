@@ -8,6 +8,8 @@ import com.galu.restaurante.core.domain.CalculadoraEmpleado
 import com.galu.restaurante.core.domain.Fechas
 import com.galu.restaurante.core.domain.Horas
 import com.galu.restaurante.core.domain.ResumenEmpleado
+import com.galu.restaurante.feature.pedidos.data.CobradoPorDia
+import com.galu.restaurante.feature.pedidos.data.PedidosRepository
 import com.galu.restaurante.feature.personal.data.AsistenciaEntity
 import com.galu.restaurante.feature.personal.data.AsistenciaRepository
 import com.galu.restaurante.feature.personal.data.EmpleadosRepository
@@ -37,6 +39,14 @@ data class FilaDiaTrabajado(
     val aviso: AvisoHoras?,
 )
 
+/** Lo que cobró en pedidos un día: «Lun 7 · Bs 62,00 (1)». */
+data class FilaCobroDia(
+    val fecha: LocalDate,
+    val dia: String,
+    val totalCentavos: Long,
+    val cantidad: Int,
+)
+
 /** Un pago del mes: «15/12 · Adelanto · Bs 500,00». */
 data class FilaPagoEmpleado(
     val id: Long,
@@ -56,6 +66,8 @@ data class EmpleadoDetalleUiState(
     /** «52 h 30 min». */
     val horasTexto: String = "",
     val dias: List<FilaDiaTrabajado> = emptyList(),
+    /** Días del mes en que cobró pedidos de afuera (según la fecha de cobro). */
+    val cobros: List<FilaCobroDia> = emptyList(),
     val pagos: List<FilaPagoEmpleado> = emptyList(),
     /** Se borró el empleado: la pantalla se cierra. */
     val terminado: Boolean = false,
@@ -64,7 +76,10 @@ data class EmpleadoDetalleUiState(
     val montoSugeridoCentavos: Long? get() = resumen?.saldoCentavos?.takeIf { it > 0 }
 }
 
-/** Resumen de un empleado en un mes: días, horas, pagos y saldo (ESPECIFICACION §5.9). */
+/**
+ * Resumen de un empleado en un mes: días, horas, lo cobrado en pedidos, pagos y saldo
+ * (ESPECIFICACION §5.8 y §5.9).
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class EmpleadoDetalleViewModel @Inject constructor(
@@ -72,6 +87,7 @@ class EmpleadoDetalleViewModel @Inject constructor(
     empleados: EmpleadosRepository,
     asistencia: AsistenciaRepository,
     pagos: PagosRepository,
+    pedidos: PedidosRepository,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -84,7 +100,8 @@ class EmpleadoDetalleViewModel @Inject constructor(
         combine(
             asistencia.observarDeEmpleadoEntre(empleadoId, inicio, periodo.atEndOfMonth()),
             pagos.observarDeEmpleadoPorPeriodo(empleadoId, periodo),
-        ) { asistencias, pagosDelMes -> DatosMes(inicio, asistencias, pagosDelMes) }
+            pedidos.cobradoDeEmpleadoEntre(empleadoId, inicio, periodo.atEndOfMonth()),
+        ) { asistencias, pagosDelMes, cobros -> DatosMes(inicio, asistencias, pagosDelMes, cobros) }
     }
 
     val uiState: StateFlow<EmpleadoDetalleUiState> =
@@ -96,6 +113,7 @@ class EmpleadoDetalleViewModel @Inject constructor(
                 asistencias = datos.asistencias,
                 pagos = datos.pagos,
                 sueldoCentavos = empleado.sueldoMensualCentavos,
+                cobradoEnPedidosCentavos = datos.cobros.sumOf { it.totalCentavos },
             )
             EmpleadoDetalleUiState(
                 cargando = false,
@@ -106,6 +124,7 @@ class EmpleadoDetalleViewModel @Inject constructor(
                 resumen = resumen,
                 horasTexto = Horas.formatearDuracion(resumen.minutosTrabajados),
                 dias = datos.asistencias.map { filaDiaDe(it, hoy) },
+                cobros = datos.cobros.map { FilaCobroDia(it.fecha, Fechas.formatoFila(it.fecha), it.totalCentavos, it.cantidad) },
                 pagos = datos.pagos.map { FilaPagoEmpleado(it.id, Fechas.formatoDiaMes(it.fecha, hoy), it.tipo, it.montoCentavos) },
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EmpleadoDetalleUiState(mes = mes.value))
@@ -118,6 +137,7 @@ class EmpleadoDetalleViewModel @Inject constructor(
         val inicio: LocalDate,
         val asistencias: List<AsistenciaEntity>,
         val pagos: List<PagoEmpleadoEntity>,
+        val cobros: List<CobradoPorDia>,
     )
 }
 

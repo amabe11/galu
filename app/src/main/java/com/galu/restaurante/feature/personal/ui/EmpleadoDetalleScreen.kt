@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material3.Button
@@ -52,6 +53,7 @@ import com.galu.restaurante.core.domain.ModoPeriodo
 import com.galu.restaurante.core.domain.ResumenEmpleado
 import com.galu.restaurante.core.ui.components.SelectorPeriodo
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.YearMonth
 
 /** Resumen del mes de un empleado, con sus días trabajados y sus pagos. */
@@ -62,6 +64,7 @@ fun EmpleadoDetalleScreen(
     onEditarEmpleado: () -> Unit,
     onRegistrarPago: (periodo: YearMonth, montoCentavos: Long?) -> Unit,
     onEditarPago: (Long) -> Unit,
+    onAbrirPedidos: (fecha: LocalDate) -> Unit,
     viewModel: EmpleadoDetalleViewModel = hiltViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
@@ -151,6 +154,28 @@ fun EmpleadoDetalleScreen(
                 )
             }
 
+            item(key = "titulo_cobros") {
+                Titulo(stringResource(R.string.empleado_detalle_cobrado_lista), stringResource(R.string.empleado_detalle_cobrado_nota))
+            }
+            if (estado.cobros.isEmpty()) {
+                item(key = "sin_cobros") { TextoVacio(stringResource(R.string.empleado_detalle_sin_cobros)) }
+            }
+            items(estado.cobros, key = { "cobro_${it.fecha}" }) { fila ->
+                ListItem(
+                    headlineContent = { Text(fila.dia) },
+                    trailingContent = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = stringResource(R.string.empleado_detalle_cobrado_dia, Dinero.formatear(fila.totalCentavos), fila.cantidad),
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                        }
+                    },
+                    modifier = Modifier.clickable { onAbrirPedidos(fila.fecha) },
+                )
+            }
+
             item(key = "titulo_pagos") { Titulo(stringResource(R.string.empleado_detalle_pagos)) }
             if (estado.pagos.isEmpty()) {
                 item(key = "sin_pagos") { TextoVacio(stringResource(R.string.empleado_detalle_sin_pagos)) }
@@ -172,7 +197,7 @@ fun EmpleadoDetalleScreen(
     }
 }
 
-/** Días, horas, pagos del mes, sueldo de referencia y saldo (o «Pagado completo»). */
+/** Días, horas, pagos del mes, sueldo de referencia, lo cobrado en pedidos y el saldo (o «Pagado completo»). */
 @Composable
 private fun Tarjetas(resumen: ResumenEmpleado, horasTexto: String, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -192,6 +217,7 @@ private fun Tarjetas(resumen: ResumenEmpleado, horasTexto: String, modifier: Mod
                 )
             },
         )
+        TarjetaDato(stringResource(R.string.empleado_detalle_cobrado), Dinero.formatear(resumen.cobradoEnPedidosCentavos))
         val saldo = resumen.saldoCentavos
         if (saldo != null) {
             // Si se pagó de más, el saldo se muestra como Bs 0,00 («Pagado completo»).

@@ -41,6 +41,10 @@ import com.galu.restaurante.feature.insumos.ui.InsumoEditScreen
 import com.galu.restaurante.feature.insumos.ui.InsumosScreen
 import com.galu.restaurante.feature.insumos.ui.UnidadEditScreen
 import com.galu.restaurante.feature.insumos.ui.UnidadesScreen
+import com.galu.restaurante.feature.pedidos.ui.ClienteDetalleScreen
+import com.galu.restaurante.feature.pedidos.ui.ClienteEditScreen
+import com.galu.restaurante.feature.pedidos.ui.ClientesScreen
+import com.galu.restaurante.feature.pedidos.ui.PedidoEditScreen
 import com.galu.restaurante.feature.pedidos.ui.PedidosScreen
 import com.galu.restaurante.feature.personal.ui.EmpleadoDetalleScreen
 import com.galu.restaurante.feature.personal.ui.EmpleadoEditScreen
@@ -112,7 +116,15 @@ fun AppNavHost(
                 .consumeWindowInsets(padding),
         ) {
             composable<HoyRuta> { HoyScreen(onAbrirAjustes = { navController.navigate(AjustesRuta) }) }
-            composable<PedidosRuta> { PedidosScreen() }
+            composable<PedidosRuta> {
+                PedidosScreen(
+                    onNuevoPedido = { fecha, empleadoId ->
+                        navController.navigate(PedidoEditRuta(fecha = fecha?.toEpochDay(), empleadoId = empleadoId))
+                    },
+                    onEditarPedido = { navController.navigate(PedidoEditRuta(id = it)) },
+                    onClientes = { navController.navigate(ClientesRuta) },
+                )
+            }
             composable<FinanzasRuta> {
                 FinanzasScreen(
                     onNuevaCompra = { navController.navigate(CompraEditRuta()) },
@@ -128,6 +140,9 @@ fun AppNavHost(
                 PersonalScreen(
                     onNuevoEmpleado = { navController.navigate(EmpleadoEditRuta()) },
                     onAbrirEmpleado = { navController.navigate(EmpleadoDetalleRuta(it)) },
+                    onAbrirPedidos = { empleadoId, fecha ->
+                        navController.navigate(PedidosEmpleadoRuta(empleadoId, fecha.toEpochDay()))
+                    },
                 )
             }
             composable<PlatosRuta> {
@@ -181,9 +196,46 @@ fun AppNavHost(
                         )
                     },
                     onEditarPago = { navController.navigate(PagoEditRuta(id = it)) },
+                    onAbrirPedidos = { fecha -> navController.navigate(PedidosEmpleadoRuta(id, fecha.toEpochDay())) },
                 )
             }
             composable<PagoEditRuta> { entrada -> PagoEditScreen(onVolver = { navController.volverDesde(entrada) }) }
+            composable<PedidosEmpleadoRuta> { entrada ->
+                PedidosScreen(
+                    onNuevoPedido = { fecha, empleadoId ->
+                        navController.navigate(PedidoEditRuta(fecha = fecha?.toEpochDay(), empleadoId = empleadoId))
+                    },
+                    onEditarPedido = { navController.navigate(PedidoEditRuta(id = it)) },
+                    onVolver = { navController.volverDesde(entrada) },
+                )
+            }
+            composable<PedidoEditRuta> { entrada -> PedidoEditScreen(onVolver = { navController.volverDesde(entrada) }) }
+            composable<ClientesRuta> { entrada ->
+                ClientesScreen(
+                    onVolver = { navController.volverDesde(entrada) },
+                    onNuevoCliente = { navController.navigate(ClienteEditRuta()) },
+                    onAbrirCliente = { navController.navigate(ClienteDetalleRuta(it)) },
+                )
+            }
+            composable<ClienteDetalleRuta> { entrada ->
+                val id = entrada.toRoute<ClienteDetalleRuta>().id
+                ClienteDetalleScreen(
+                    onVolver = { navController.volverDesde(entrada) },
+                    onEditarCliente = { navController.navigate(ClienteEditRuta(id)) },
+                    onEditarPedido = { navController.navigate(PedidoEditRuta(id = it)) },
+                )
+            }
+            composable<ClienteEditRuta> { entrada ->
+                ClienteEditScreen(
+                    onVolver = { navController.volverDesde(entrada) },
+                    // Un cliente borrado ya no tiene detalle: se vuelve a la lista de clientes.
+                    onBorrado = {
+                        if (entrada.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                            navController.popBackStack<ClientesRuta>(inclusive = false)
+                        }
+                    },
+                )
+            }
             composable<AjustesRuta> { entrada -> AjustesScreen(onVolver = { navController.volverDesde(entrada) }) }
         }
     }
