@@ -74,6 +74,12 @@ class FechasTest {
     }
 
     @Test
+    fun formatoDiaMes_conAnioSoloSiEsDeOtroAnio() {
+        assertEquals("05/12", Fechas.formatoDiaMes(LocalDate.of(2026, 12, 5), hoy = domingo13))
+        assertEquals("28/12/2025", Fechas.formatoDiaMes(LocalDate.of(2025, 12, 28), hoy = domingo13))
+    }
+
+    @Test
     fun formatoSemana() {
         assertEquals("lun 7 – dom 13 dic 2026", Fechas.formatoSemana(LocalDate.of(2026, 12, 7)))
     }

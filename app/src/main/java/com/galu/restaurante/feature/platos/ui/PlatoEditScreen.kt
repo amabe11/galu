@@ -12,34 +12,23 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -59,8 +48,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.galu.restaurante.R
+import com.galu.restaurante.core.ui.components.BarraGuardar
 import com.galu.restaurante.core.ui.components.CampoDinero
 import com.galu.restaurante.core.ui.components.DialogoConfirmacion
+import com.galu.restaurante.core.ui.components.FilaInterruptor
+import com.galu.restaurante.core.ui.components.MenuBorrar
 import com.galu.restaurante.core.ui.components.SelectorBuscable
 
 /** Crear o editar un plato: foto, nombre, categoría, precio, descripción y si está activo. */
@@ -96,22 +88,14 @@ fun PlatoEditScreen(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.volver))
                     }
                 },
-                actions = { if (!estado.esNuevo) MenuPlato(onBorrar = viewModel::pedirBorrar) },
+                actions = { if (!estado.esNuevo) MenuBorrar(onBorrar = viewModel::pedirBorrar) },
             )
         },
         bottomBar = {
-            Surface(tonalElevation = 3.dp) {
-                Button(
-                    onClick = viewModel::guardar,
-                    enabled = !estado.cargando && !estado.guardando && !estado.procesandoFoto,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .imePadding()
-                        .padding(16.dp)
-                        .heightIn(min = 52.dp),
-                ) { Text(stringResource(R.string.guardar)) }
-            }
+            BarraGuardar(
+                onGuardar = viewModel::guardar,
+                habilitado = !estado.cargando && !estado.guardando && !estado.procesandoFoto,
+            )
         },
         snackbarHost = { SnackbarHost(avisos) },
     ) { padding ->
@@ -181,14 +165,7 @@ fun PlatoEditScreen(
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),
             )
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = stringResource(R.string.activo),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.weight(1f),
-                )
-                Switch(checked = estado.activo, onCheckedChange = viewModel::cambiarActivo)
-            }
+            FilaInterruptor(stringResource(R.string.activo), estado.activo, viewModel::cambiarActivo)
         }
     }
 
@@ -209,24 +186,6 @@ fun PlatoEditScreen(
             onCancelar = viewModel::cerrarDialogo,
         )
         null -> Unit
-    }
-}
-
-@Composable
-private fun MenuPlato(onBorrar: () -> Unit) {
-    var abierto by rememberSaveable { mutableStateOf(false) }
-    IconButton(onClick = { abierto = true }) {
-        Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.mas_opciones))
-    }
-    DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.borrar)) },
-            leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
-            onClick = {
-                abierto = false
-                onBorrar()
-            },
-        )
     }
 }
 

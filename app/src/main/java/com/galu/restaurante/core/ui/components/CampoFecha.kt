@@ -2,6 +2,7 @@ package com.galu.restaurante.core.ui.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material3.DatePicker
@@ -52,6 +53,7 @@ fun CampoFecha(
             isError = error != null,
             supportingText = error?.let { { Text(it) } },
             singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
         )
         // Capa transparente para que todo el campo abra el calendario.
         Box(

@@ -65,6 +65,10 @@ object Fechas {
     fun formatoCorto(fecha: LocalDate): String =
         "${dos(fecha.dayOfMonth)}/${dos(fecha.monthValue)}/${fecha.year}"
 
+    /** «05/12» si es del año de [hoy]; si no, «05/12/2025». */
+    fun formatoDiaMes(fecha: LocalDate, hoy: LocalDate): String =
+        if (fecha.year == hoy.year) "${dos(fecha.dayOfMonth)}/${dos(fecha.monthValue)}" else formatoCorto(fecha)
+
     /** «Dom 13», para filas de tabla. */
     fun formatoFila(fecha: LocalDate): String =
         "${diaCorto(fecha).mayusculaInicial()} ${fecha.dayOfMonth}"

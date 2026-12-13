@@ -6,4 +6,7 @@ sealed interface ResultadoBorrado {
 
     /** Tiene historial: no se borró y solo se puede desactivar. */
     data object TieneHistorial : ResultadoBorrado
+
+    /** Es un dato predefinido (por ejemplo, una unidad de §6.1): no se borra, solo se desactiva. */
+    data object Predefinida : ResultadoBorrado
 }

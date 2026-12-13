@@ -1,0 +1,79 @@
+package com.galu.restaurante.core.ui.components
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import com.galu.restaurante.core.domain.Textos
+
+/** Cuántas sugerencias se muestran como máximo. */
+private const val MAXIMO_SUGERENCIAS = 6
+
+/**
+ * Variante de [SelectorBuscable] para texto libre (proveedor, categoría): lo que se escribe
+ * queda como valor, y mientras se escribe aparecen las [sugerencias] que coinciden (sin
+ * distinguir mayúsculas ni tildes) para elegir una con un toque.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CampoConSugerencias(
+    texto: String,
+    onCambio: (String) -> Unit,
+    sugerencias: List<String>,
+    etiqueta: String,
+    modifier: Modifier = Modifier,
+) {
+    var expandido by remember { mutableStateOf(false) }
+    val filtradas = sugerencias
+        .filter { Textos.contiene(it, texto) && !Textos.iguales(it, texto) }
+        .take(MAXIMO_SUGERENCIAS)
+
+    ExposedDropdownMenuBox(
+        expanded = expandido && filtradas.isNotEmpty(),
+        onExpandedChange = { expandido = it },
+        modifier = modifier,
+    ) {
+        OutlinedTextField(
+            value = texto,
+            onValueChange = {
+                onCambio(it)
+                expandido = true
+            },
+            label = { Text(etiqueta) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = ImeAction.Next,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
+        )
+        ExposedDropdownMenu(
+            expanded = expandido && filtradas.isNotEmpty(),
+            onDismissRequest = { expandido = false },
+        ) {
+            filtradas.forEach { sugerencia ->
+                DropdownMenuItem(
+                    text = { Text(sugerencia) },
+                    onClick = {
+                        onCambio(sugerencia)
+                        expandido = false
+                    },
+                )
+            }
+        }
+    }
+}

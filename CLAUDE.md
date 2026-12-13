@@ -172,7 +172,8 @@ Proyecto en `C:\Users\alejo\Documents\galu-app`. `JAVA_HOME` apunta a un JDK 25 
   - 0 (entorno: AGP 9.5.3, Gradle 9.6.0, compileSdk 37, proyecto en `galu-app`).
   - 1 (base: dependencias, tema, navegación, base de datos v1 con datos iniciales, dominio, componentes y ajustes).
   - 2 (platos: lista, edición con fotos de galería y cámara, primer uso con el catálogo).
-- Siguiente fase: 3.
+  - 3 (insumos, unidades y compras: Gastos › Insumos, formulario de compra, catálogo con historial de precios y unidades).
+- Siguiente fase: 4.
 - ¿Ya se usa la app con datos reales?: no.
 - Notas:
   - AGP 9.5.3 trae **Kotlin 2.2.10**. Las bibliotecas que en su versión más nueva exigen Kotlin 2.3 o más quedaron en su última versión compatible: Hilt 2.59.2, kotlinx-serialization-json 1.9.0 y Coil 3.3.0. KSP 2.3.15 funciona. Antes de subir una versión, revisar qué `kotlin-stdlib` pide.
@@ -190,3 +191,10 @@ Proyecto en `C:\Users\alejo\Documents\galu-app`. `JAVA_HOME` apunta a un JDK 25 
   - Búsqueda de platos en memoria con `Textos` (sin tildes). `PlatoDao.buscar` y `PlatosRepository.buscar` existen, pero todavía no se usan: usarlos en la Fase 5 o borrarlos.
   - Tests: `prueba/MainDispatcherRule` y `prueba/Prueba.kt` (base en memoria y reloj fijo). En Windows, cerrar los streams en los tests, porque un archivo abierto no se puede renombrar.
   - El selector de fotos del emulador se traba desde la segunda vez que se abre (problema del emulador, no de la app).
+  - Snackbar con botón: `Mensajes.mostrarConAccion` con `AccionMensaje`. La acción corre en `@AlcanceApp`, así «Deshacer» funciona aunque la pantalla ya se haya cerrado. Ejemplo: `feature/insumos/ui/BorrarCompra.kt`. Usar el mismo patrón para los demás registros (pagos, pedidos, cierres…).
+  - Componentes de formulario: `BarraGuardar`, `FilaInterruptor` y `MenuBorrar` en `core/ui/components/Formularios.kt`. `CampoConSugerencias` para texto libre con sugerencias (proveedor, categoría). `SelectorBuscable` es para elegir de una lista.
+  - `core/data/TotalPorDia` lo devuelve `CompraInsumoDao.totalPorDiaEntre`; sirve para los resúmenes de la Fase 6.
+  - Los precios por unidad base se calculan al mostrar, con el factor actual de la unidad: si se edita el factor, cambian también los de compras viejas.
+  - `Unidades.parsearCantidad`: con un solo punto, el punto es decimal («0.46»). Es distinto de `Dinero.parsear`.
+  - `InsumoDao.buscar` existe y tiene test, pero las pantallas filtran en memoria con `Textos`.
+  - Tests: `prueba/DatosInsumos.kt` crea unidades, insumos y compras de prueba.

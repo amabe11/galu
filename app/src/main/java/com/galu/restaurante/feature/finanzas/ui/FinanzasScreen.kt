@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.galu.restaurante.R
 import com.galu.restaurante.core.ui.components.EstadoVacio
+import com.galu.restaurante.feature.insumos.ui.ComprasScreen
 
 /** Pestañas de arriba de Finanzas. */
 private enum class TabFinanzas(@param:StringRes val titulo: Int) {
@@ -44,7 +45,13 @@ private enum class TipoGastoVista(@param:StringRes val titulo: Int, val fase: In
 /** Finanzas: Resumen · Ingresos · Gastos (Insumos · Sueldos · Otros). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FinanzasScreen() {
+fun FinanzasScreen(
+    onNuevaCompra: () -> Unit,
+    onEditarCompra: (Long) -> Unit,
+    onRepetirCompra: (Long) -> Unit,
+    onAbrirInsumos: () -> Unit,
+    onAbrirUnidades: () -> Unit,
+) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var tipoGasto by rememberSaveable { mutableIntStateOf(0) }
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.pestana_finanzas)) }) }) { padding ->
@@ -73,7 +80,16 @@ fun FinanzasScreen() {
                         ) { Text(stringResource(opcion.titulo)) }
                     }
                 }
-                EstadoVacio(stringResource(R.string.disponible_en_fase, TipoGastoVista.entries[tipoGasto].fase))
+                when (val vista = TipoGastoVista.entries[tipoGasto]) {
+                    TipoGastoVista.INSUMOS -> ComprasScreen(
+                        onNuevaCompra = onNuevaCompra,
+                        onEditarCompra = onEditarCompra,
+                        onRepetirCompra = onRepetirCompra,
+                        onAbrirInsumos = onAbrirInsumos,
+                        onAbrirUnidades = onAbrirUnidades,
+                    )
+                    else -> EstadoVacio(stringResource(R.string.disponible_en_fase, vista.fase))
+                }
             } else {
                 EstadoVacio(stringResource(R.string.disponible_en_fase, FASE_RESUMEN_INGRESOS))
             }

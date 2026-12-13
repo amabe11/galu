@@ -7,8 +7,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,9 +31,16 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.galu.restaurante.feature.ajustes.ui.AjustesScreen
 import com.galu.restaurante.feature.finanzas.ui.FinanzasScreen
 import com.galu.restaurante.feature.hoy.ui.HoyScreen
+import com.galu.restaurante.feature.insumos.ui.CompraEditScreen
+import com.galu.restaurante.feature.insumos.ui.InsumoDetalleScreen
+import com.galu.restaurante.feature.insumos.ui.InsumoEditScreen
+import com.galu.restaurante.feature.insumos.ui.InsumosScreen
+import com.galu.restaurante.feature.insumos.ui.UnidadEditScreen
+import com.galu.restaurante.feature.insumos.ui.UnidadesScreen
 import com.galu.restaurante.feature.pedidos.ui.PedidosScreen
 import com.galu.restaurante.feature.personal.ui.PersonalScreen
 import com.galu.restaurante.feature.platos.ui.OnboardingPlatosScreen
@@ -59,7 +68,17 @@ fun AppNavHost(
             } else {
                 recursos.getString(mensaje.texto, *argumentos)
             }
-            snackbar.showSnackbar(texto)
+            val accion = mensaje.accion
+            if (accion == null) {
+                snackbar.showSnackbar(texto)
+            } else {
+                val resultado = snackbar.showSnackbar(
+                    message = texto,
+                    actionLabel = recursos.getString(accion.etiqueta),
+                    duration = SnackbarDuration.Long,
+                )
+                if (resultado == SnackbarResult.ActionPerformed) viewModel.ejecutar(accion)
+            }
         }
     }
 
@@ -91,7 +110,15 @@ fun AppNavHost(
         ) {
             composable<HoyRuta> { HoyScreen(onAbrirAjustes = { navController.navigate(AjustesRuta) }) }
             composable<PedidosRuta> { PedidosScreen() }
-            composable<FinanzasRuta> { FinanzasScreen() }
+            composable<FinanzasRuta> {
+                FinanzasScreen(
+                    onNuevaCompra = { navController.navigate(CompraEditRuta()) },
+                    onEditarCompra = { navController.navigate(CompraEditRuta(id = it)) },
+                    onRepetirCompra = { navController.navigate(CompraEditRuta(copiarDeId = it)) },
+                    onAbrirInsumos = { navController.navigate(InsumosRuta) },
+                    onAbrirUnidades = { navController.navigate(UnidadesRuta) },
+                )
+            }
             composable<PersonalRuta> { PersonalScreen() }
             composable<PlatosRuta> {
                 PlatosScreen(
@@ -107,6 +134,31 @@ fun AppNavHost(
                     onVolver = { navController.volverDesde(entrada) },
                 )
             }
+            composable<CompraEditRuta> { entrada -> CompraEditScreen(onVolver = { navController.volverDesde(entrada) }) }
+            composable<InsumosRuta> { entrada ->
+                InsumosScreen(
+                    onVolver = { navController.volverDesde(entrada) },
+                    onNuevoInsumo = { navController.navigate(InsumoEditRuta()) },
+                    onAbrirInsumo = { navController.navigate(InsumoDetalleRuta(it)) },
+                )
+            }
+            composable<InsumoDetalleRuta> { entrada ->
+                val id = entrada.toRoute<InsumoDetalleRuta>().id
+                InsumoDetalleScreen(
+                    onVolver = { navController.volverDesde(entrada) },
+                    onEditarInsumo = { navController.navigate(InsumoEditRuta(id)) },
+                    onEditarCompra = { navController.navigate(CompraEditRuta(id = it)) },
+                )
+            }
+            composable<InsumoEditRuta> { entrada -> InsumoEditScreen(onVolver = { navController.volverDesde(entrada) }) }
+            composable<UnidadesRuta> { entrada ->
+                UnidadesScreen(
+                    onVolver = { navController.volverDesde(entrada) },
+                    onNuevaUnidad = { navController.navigate(UnidadEditRuta()) },
+                    onEditarUnidad = { navController.navigate(UnidadEditRuta(it)) },
+                )
+            }
+            composable<UnidadEditRuta> { entrada -> UnidadEditScreen(onVolver = { navController.volverDesde(entrada) }) }
             composable<AjustesRuta> { entrada -> AjustesScreen(onVolver = { navController.volverDesde(entrada) }) }
         }
     }

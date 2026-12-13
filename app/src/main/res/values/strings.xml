@@ -53,6 +53,9 @@
     <string name="borrar_busqueda">Borrar búsqueda</string>
     <string name="no_se_puede_borrar">No se puede borrar</string>
     <string name="sin_precio">Sin precio</string>
+    <string name="deshacer">Deshacer</string>
+    <string name="editar">Editar</string>
+    <string name="ninguna">Ninguna</string>
 
     <!-- Platos -->
     <string name="platos_vacio">Todavía no hay platos en el menú</string>
@@ -100,6 +103,89 @@
         <item quantity="one">Se agregó %1$d plato</item>
         <item quantity="other">Se agregaron %1$d platos</item>
     </plurals>
+
+    <!-- Compras de insumos -->
+    <string name="compras_vacio">No hay compras en esta semana</string>
+    <string name="compras_agregar">Registrar compra</string>
+    <string name="compras_total_semana">Total de la semana</string>
+    <string name="compras_catalogo_insumos">Catálogo de insumos</string>
+    <string name="compras_unidades">Unidades de medida</string>
+    <string name="compra_boton">Compra</string>
+    <string name="compra_repetir">Repetir compra</string>
+    <string name="compra_nueva">Nueva compra</string>
+    <string name="compra_editar">Editar compra</string>
+    <string name="compra_fecha">Fecha</string>
+    <string name="compra_insumo">Insumo</string>
+    <string name="compra_cantidad">Cantidad</string>
+    <string name="compra_unidad">Unidad</string>
+    <string name="compra_precio_total">Precio total</string>
+    <string name="compra_proveedor">Proveedor (opcional)</string>
+    <string name="compra_nota">Nota (opcional)</string>
+    <string name="compra_calculo">= %1$s</string>
+    <string name="compra_ultima">Última compra: %1$s a %2$s el %3$s</string>
+    <string name="compra_usar_mismos">Usar los mismos datos</string>
+    <string name="compra_error_fecha">La fecha no puede ser futura</string>
+    <string name="compra_error_insumo">Elige un insumo o escribe uno nuevo</string>
+    <string name="compra_error_cantidad">Escribe una cantidad mayor que 0, por ejemplo 2,5</string>
+    <string name="compra_error_unidad">Elige una unidad</string>
+    <string name="compra_error_precio">Escribe un precio mayor que 0</string>
+    <string name="compra_borrar_titulo">¿Borrar esta compra?</string>
+    <string name="compra_borrar_mensaje">Se borra la compra de «%1$s». Puedes deshacerlo enseguida con «Deshacer».</string>
+    <string name="compra_borrada">Se borró la compra de «%1$s»</string>
+    <string name="compra_no_se_pudo_deshacer">No se pudo recuperar la compra</string>
+
+    <!-- Insumos -->
+    <string name="insumos_titulo">Insumos</string>
+    <string name="insumos_vacio">Todavía no hay insumos</string>
+    <string name="insumos_sin_resultados">No hay insumos con ese filtro</string>
+    <string name="insumos_buscar">Buscar insumo</string>
+    <string name="insumos_agregar">Agregar insumo</string>
+    <string name="insumo_sin_compras">Sin compras todavía</string>
+    <string name="insumo_nuevo">Nuevo insumo</string>
+    <string name="insumo_editar">Editar insumo</string>
+    <string name="insumo_nombre">Nombre</string>
+    <string name="insumo_categoria">Categoría (opcional)</string>
+    <string name="insumo_unidad_preferida">Unidad preferida (opcional)</string>
+    <string name="insumo_nota">Nota (opcional)</string>
+    <string name="insumo_error_nombre">Escribe el nombre del insumo</string>
+    <string name="insumo_error_nombre_repetido">Ya existe un insumo con ese nombre</string>
+    <string name="insumo_borrar_titulo">¿Borrar «%1$s»?</string>
+    <string name="insumo_borrar_mensaje">El insumo se borra para siempre.</string>
+    <string name="insumo_tiene_historial">Este insumo tiene compras; solo se puede desactivar</string>
+    <string name="insumo_borrado">Se borró «%1$s»</string>
+    <string name="insumo_desactivado">Se desactivó «%1$s»</string>
+    <string name="insumo_historial">Historial de compras</string>
+    <string name="insumo_historial_vacio">Todavía no hay compras de este insumo</string>
+    <string name="insumo_inactivo">Este insumo está desactivado</string>
+
+    <!-- Unidades de medida -->
+    <string name="unidades_titulo">Unidades de medida</string>
+    <string name="unidades_vacio">No hay unidades</string>
+    <string name="unidades_agregar">Agregar unidad</string>
+    <string name="unidad_nueva">Nueva unidad</string>
+    <string name="unidad_editar">Editar unidad</string>
+    <string name="unidad_nombre">Nombre</string>
+    <string name="unidad_abreviatura">Abreviatura</string>
+    <string name="unidad_tipo">Tipo</string>
+    <string name="unidad_factor">Equivalencia</string>
+    <string name="unidad_factor_ayuda_peso">¿Cuántos kg tiene 1 %1$s?</string>
+    <string name="unidad_factor_ayuda_volumen">¿Cuántos litros tiene 1 %1$s?</string>
+    <string name="unidad_factor_ayuda_cantidad">¿Cuántas unidades tiene 1 %1$s?</string>
+    <string name="unidad_factor_ejemplo_peso">¿Cuántos kg tiene 1 quintal? → 46</string>
+    <string name="unidad_factor_ejemplo_volumen">¿Cuántos litros tiene 1 mililitro? → 0,001</string>
+    <string name="unidad_factor_ejemplo_cantidad">¿Cuántas unidades tiene 1 docena? → 12</string>
+    <string name="unidad_predefinida_nota">Unidad que trae la app: se puede editar, pero no borrar.</string>
+    <string name="unidad_error_nombre">Escribe el nombre de la unidad</string>
+    <string name="unidad_error_abreviatura">Escribe la abreviatura, por ejemplo qq</string>
+    <string name="unidad_error_nombre_repetido">Ya existe una unidad con ese nombre</string>
+    <string name="unidad_error_abreviatura_repetida">Ya existe una unidad con esa abreviatura</string>
+    <string name="unidad_error_factor">Escribe un número mayor que 0, por ejemplo 46</string>
+    <string name="unidad_borrar_titulo">¿Borrar «%1$s»?</string>
+    <string name="unidad_borrar_mensaje">La unidad se borra para siempre.</string>
+    <string name="unidad_predefinida">Las unidades que trae la app no se borran; solo se pueden desactivar</string>
+    <string name="unidad_tiene_historial">Esta unidad se usa en compras; solo se puede desactivar</string>
+    <string name="unidad_borrada">Se borró «%1$s»</string>
+    <string name="unidad_desactivada">Se desactivó «%1$s»</string>
 
     <!-- Enums (ESPECIFICACION §4.3) -->
     <string name="tipo_unidad_peso">Peso</string>

@@ -185,7 +185,8 @@ class PlatoEditViewModel @Inject constructor(
                     mensajes.mostrar(R.string.plato_borrado, original?.nombre.orEmpty())
                     _uiState.update { it.copy(terminado = true) }
                 }
-                ResultadoBorrado.TieneHistorial -> _uiState.update { it.copy(dialogo = DialogoPlato.TIENE_HISTORIAL) }
+                ResultadoBorrado.TieneHistorial, ResultadoBorrado.Predefinida ->
+                    _uiState.update { it.copy(dialogo = DialogoPlato.TIENE_HISTORIAL) }
             }
         }
     }
