@@ -1,0 +1,174 @@
+# CLAUDE.md: Galu, contabilidad de un restaurante (Android)
+
+Reglas del proyecto para Claude Code, que escribe el código de la app. Estas reglas están siempre activas.
+- Especificación completa: `docs/ESPECIFICACION.md` (leer las secciones que pida la fase).
+- Tareas de cada fase: carpeta `docs/fases/` (índice en §14).
+- Responder siempre en español.
+
+## 1. El proyecto
+App Android para llevar las cuentas de un restaurante de comida boliviana. Se usa en **un solo celular** y funciona **sin internet**, con los datos guardados en el teléfono.
+
+Registra:
+- platos, con foto y precio;
+- compras de insumos con unidades bolivianas;
+- el cierre del día;
+- gastos: insumos, sueldos y otros;
+- pedidos que se llevan fuera del local;
+- asistencia de los empleados;
+- resúmenes por día, semana y mes.
+
+«Galu» y `com.galu.restaurante` son nombres provisionales. Si el proyecto se creó con otro paquete, usar ese.
+
+## 2. Decisiones de negocio (no cambiarlas a menos que el usuario lo pida)
+- **Un solo celular:** base de datos local con Room. Sin backend, sin login, sin sincronización y sin Firebase.
+- **Ingresos del día = monto del cierre del día.** Ese monto YA incluye lo cobrado en los pedidos de afuera. Los pedidos sirven de control: **nunca** se vuelven a sumar a los ingresos.
+- **Los empleados cobran por mes.** Lo que «ganó» un empleado en el día es lo que **cobró en pedidos de afuera** (según `cobradoPorId` y `fechaCobro`). Eso es un ingreso del restaurante, no un gasto. Los sueldos son un gasto **en la fecha en que se pagan**.
+- **Insumos:** solo un registro general de compras. **No** hay recetas ni costo por plato.
+- **Todo lo que se registra se puede editar.**
+
+## 3. Stack obligatorio
+- Kotlin, Jetpack Compose y Material 3, con una sola Activity.
+- Navigation Compose estable, con rutas type-safe (`@Serializable`).
+- MVVM con flujo de datos en un solo sentido: `Screen` (Composable sin lógica) → `ViewModel` (expone `StateFlow<UiState>` y recibe eventos) → `Repository` → `Dao`.
+- Hilt para inyección de dependencias, siempre con **KSP**. kapt está prohibido.
+- Room con KSP y consultas que devuelven `Flow`. `exportSchema = true`, con los esquemas en `app/schemas` (plugin de Gradle de Room).
+- DataStore Preferences para los ajustes.
+- Coil 3 para mostrar imágenes. Photo Picker (`PickVisualMedia`) y cámara (`TakePicture` + `FileProvider`) para obtenerlas.
+- Retrofit + OkHttp + kotlinx.serialization, **solo desde la Fase 8**.
+- Gráficos dibujados con Compose Canvas, sin librerías de gráficos.
+- Tests: JUnit4, kotlinx-coroutines-test, Turbine y Robolectric (con room-testing).
+- minSdk 26. compileSdk y targetSdk: los que ya trae el proyecto. Todas las versiones van en `gradle/libs.versions.toml`.
+
+## 4. Estructura de paquetes
+```
+com/galu/restaurante/
+  GaluApp.kt (@HiltAndroidApp)   MainActivity.kt (@AndroidEntryPoint)
+  core/
+    data/db/        AppDatabase, Converters, SeedDatos (callback onCreate)
+    data/files/     AlmacenFotos (copiar, reducir y borrar fotos)
+    data/prefs/     AjustesRepository (DataStore)
+    data/backup/    GestorRespaldo, ExportadorCsv (Fase 7)
+    domain/         Dinero, Fechas, Horas, Unidades, CalculadoraResumen, CalculadoraEmpleado...
+    ui/components/  CampoDinero, CampoFecha, CampoHora, SelectorBuscable, SelectorPeriodo,
+                    DialogoConfirmacion, EstadoVacio, TarjetaResumen
+    ui/theme/
+    di/             módulos de Hilt
+  feature/
+    hoy/  platos/  insumos/  personal/  pedidos/  finanzas/  ajustes/
+      data/   Entity, Dao, Repository de la feature
+      ui/     Screen, ViewModel, UiState
+  navigation/       AppNavHost, rutas, barra inferior
+```
+
+## 5. Convenciones
+- **Nombres:** el dominio va en español y los sufijos técnicos en inglés. Por ejemplo: `PlatoEntity`, `PlatoDao`, `PlatosRepository`, `PlatoEditViewModel`, `PlatoEditScreen`. Los comentarios se escriben en español.
+- **Textos de la interfaz:** en español de Bolivia, guardados en `res/values/strings.xml`.
+- **Dinero:**
+  - Siempre `Long` en **centavos**. Está prohibido usar `Double` o `Float` para dinero.
+  - Se muestra como `Bs 1.234,50`.
+  - Al escribir, se acepta `12,5`, `12.50` o `1.234,50`.
+  - Formatear y parsear SIEMPRE con `core/domain/Dinero.kt` (ver ESPECIFICACION §5.1).
+- **Cantidades de insumos:** `Double`. Se muestran sin ceros de más: `4`, `2,5`.
+- **Fechas y horas:**
+  - `LocalDate` se guarda como `Long` (epochDay).
+  - `LocalTime` se guarda como `Int` (minuto del día).
+  - `YearMonth` se guarda como `String`, por ejemplo `"2026-12"`.
+  - Los enums se guardan como `String`.
+  - Está prohibido `java.util.Date` y `Calendar`.
+- **«Hoy» y «ahora»:** siempre desde un `java.time.Clock` inyectado. Nunca llamar `LocalDate.now()` directamente en la lógica; así se puede testear.
+- **Semana:** empieza el día que se configura en Ajustes (lunes por defecto). Usar `core/domain/Fechas.kt`.
+- **IDs:** `Long` autogenerado. `creadoEn` y `actualizadoEn` se guardan en epoch millis.
+
+## 6. Base de datos
+- El esquema está en ESPECIFICACION §4. Hay que respetar los nombres de tablas y columnas.
+- Las claves foráneas son `RESTRICT`. Las excepciones son `pedido_items.pedidoId` (`CASCADE`) e `insumos.unidadPreferidaId` (`SET NULL`). Las columnas de fecha y las claves foráneas llevan índice.
+- Platos, insumos, unidades, empleados y clientes que ya tienen historial **no se borran: se desactivan** (`activo = false`). El repositorio revisa el historial antes de borrar (ESPECIFICACION §4.4).
+- Los registros (compras, pedidos, cierres, pagos, asistencias y otros gastos) se borran con confirmación y un Snackbar «Deshacer».
+- **Migraciones:**
+  - Hasta la Fase 9 se puede usar `fallbackToDestructiveMigration(dropAllTables = true)`, porque todavía no hay datos reales.
+  - **Desde la Fase 9 está PROHIBIDO.** Todo cambio de esquema sube `version` y lleva `AutoMigration` o `Migration`, con su test.
+  - Si el usuario avisa que ya está usando la app con datos reales, esta regla se aplica de inmediato.
+  - Una migración nunca puede borrar datos del usuario.
+
+## 7. Fotos y permisos
+- Las fotos se copian a `filesDir/fotos/` con el nombre `plato_<id>_<timestamp>.jpg`:
+  - el lado mayor queda en 1024 px o menos y se guardan en JPEG al 80 %;
+  - se corrige la orientación con EXIF (`androidx.exifinterface`);
+  - al reemplazar o quitar una foto, se borra el archivo anterior.
+- En la base de datos solo se guarda la ruta, **nunca** la imagen.
+- **No declarar el permiso `CAMERA`.** El intent `TakePicture` no lo necesita; si se declara, Android lo vuelve obligatorio.
+- El Photo Picker no necesita permisos. No pedir permisos de almacenamiento.
+- `INTERNET` se agrega recién en la Fase 8.
+- `FileProvider` usa la autoridad `${applicationId}.fileprovider` y el archivo `res/xml/file_paths.xml`.
+
+## 8. Interfaz
+- Material 3 con un tema cálido y buen contraste, sin dynamic color, y con modo oscuro.
+- Los usuarios no son técnicos: textos simples, botones de al menos 48 dp y montos grandes.
+- **Formularios:**
+  - la fecha por defecto es hoy;
+  - los montos usan teclado decimal;
+  - los campos obligatorios se validan con mensajes claros;
+  - el botón «Guardar» está fijo abajo.
+- Las listas vacías muestran `EstadoVacio`: un mensaje y un botón para agregar.
+- Usar APIs actuales: `rememberLauncherForActivityResult` (nunca `startActivityForResult` ni `onActivityResult`), `collectAsStateWithLifecycle`, `LazyColumn` y `LazyVerticalGrid` con `key`.
+- Íconos: elegir una sola fuente (Material Symbols como vector drawables, o `material-icons-extended`) y usarla en todo el proyecto.
+
+## 9. Comandos (Windows, PowerShell, en la raíz del proyecto)
+- Tests unitarios (incluye Robolectric): `.\gradlew.bat testDebugUnitTest`
+- Compilar: `.\gradlew.bat assembleDebug`
+- Las dos cosas juntas: `.\gradlew.bat testDebugUnitTest assembleDebug`
+- Instalar en el emulador o en el celular conectado: `.\gradlew.bat installDebug`
+- Lint (opcional): `.\gradlew.bat lintDebug`
+
+Proyecto en `C:\Users\alejo\Documents\galu-app`. `JAVA_HOME` apunta a un JDK 25 y compila bien. Si `gradlew` falla por la versión de Java, usar en esa terminal `$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"`. Si Robolectric no soporta el compileSdk del proyecto, fijar `@Config(sdk = [<el mayor soportado>])` o crear `robolectric.properties`.
+
+## 10. Forma de trabajar
+1. Trabajar **una sola fase a la vez**, la que indique el usuario (`docs/fases/NN-*.md`). No adelantar trabajo de otras fases.
+2. Antes de escribir código, mostrar un plan corto con los archivos que se van a crear o modificar, y esperar la aprobación.
+3. Compilar después de cada parte importante. Al final, `.\gradlew.bat testDebugUnitTest assembleDebug` tiene que pasar sin errores.
+4. Escribir tests para toda la lógica de cálculo (dinero, fechas, horas, unidades, totales, resúmenes) y para las consultas propias de los DAO (Robolectric con Room en memoria).
+5. Al terminar, entregar:
+   - un resumen de los cambios;
+   - los pasos para probar a mano, según los criterios de aceptación de la fase;
+   - las decisiones tomadas que no estaban en la especificación.
+6. Si algo de la especificación es ambiguo o se contradice, preguntar. No inventar.
+7. Al terminar una fase, actualizar §15 de este archivo.
+8. Hacer commit y push solo cuando el usuario lo pida. Antes del push, revisar que no se suba nada de lo prohibido en §12.
+
+## 11. Definición de «terminado» (para cada fase)
+- [ ] `.\gradlew.bat testDebugUnitTest assembleDebug` pasa sin errores.
+- [ ] Se cumplen los criterios de aceptación de la fase.
+- [ ] No quedan `TODO` importantes ni código sin usar, y no aparecen advertencias nuevas que se puedan evitar.
+- [ ] Los textos están en español, los montos pasan por `Dinero` y las fechas por `Fechas`.
+- [ ] No hay lógica de negocio dentro de los Composables.
+- [ ] §15 de este archivo está actualizado.
+
+## 12. Prohibido
+- Cambiar las versiones de AGP, Kotlin o Gradle, o la forma en que se aplican los plugins, salvo que haga falta por compatibilidad. En ese caso, explicar por qué. Si el proyecto usa AGP 9 o posterior (con Kotlin integrado), no agregar el plugin `org.jetbrains.kotlin.android`.
+- Usar kapt, `java.util.Date`, `Double` para dinero, imágenes guardadas como BLOB, `GlobalScope`, `runBlocking` en el código de la app, o `allowMainThreadQueries` fuera de los tests.
+- Agregar backend, login, Firebase, analítica o anuncios.
+- Borrar o reescribir datos del usuario sin que lo pida.
+- Subir al repositorio llaves de firma (`*.jks`, `*.keystore`) o `keystore.properties`. El repositorio (https://github.com/amabe11/galu) es **público**: tampoco se suben contraseñas, respaldos ZIP, CSV exportados ni datos reales del restaurante.
+
+## 13. Archivos de referencia
+- `docs/ESPECIFICACION.md`: pantallas y bocetos (§3), modelo de datos (§4), reglas y cálculos (§5), datos iniciales (§6), ajustes (§7), respaldo y CSV (§8), Wikipedia (§9), escenario de prueba con los valores esperados (§11).
+
+## 14. Fases
+| # | Archivo | Tema |
+|---|---|---|
+| 0 | `docs/fases/00-entorno.md` | Preparar el entorno (hecha) |
+| 1 | `docs/fases/01-base.md` | Dependencias, navegación, base de datos completa y utilidades |
+| 2 | `docs/fases/02-platos.md` | Platos con foto y precio, catálogo boliviano |
+| 3 | `docs/fases/03-insumos-compras.md` | Insumos, unidades y compras |
+| 4 | `docs/fases/04-personal.md` | Empleados, asistencia y pagos de sueldo |
+| 5 | `docs/fases/05-pedidos.md` | Pedidos de afuera y clientes |
+| 6 | `docs/fases/06-finanzas-hoy.md` | Cierre del día, gastos, resúmenes y pantalla Hoy |
+| 7 | `docs/fases/07-respaldo-exportacion.md` | Respaldo, restauración y CSV |
+| 8 | `docs/fases/08-fotos-wikipedia.md` | Fotos sugeridas desde Wikipedia (opcional) |
+| 9 | `docs/fases/09-pulido-entrega.md` | Pulido, migraciones obligatorias y APK final |
+
+## 15. Estado del proyecto
+- Fases terminadas: 0 (entorno: AGP 9.5.3, Gradle 9.6.0, compileSdk 37, proyecto en `galu-app`).
+- Siguiente fase: 1.
+- ¿Ya se usa la app con datos reales?: no.
+- Notas: —
