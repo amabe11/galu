@@ -1,3 +1,59 @@
 <resources>
     <string name="app_name">Galu</string>
+
+    <!-- Barra inferior -->
+    <string name="pestana_hoy">Hoy</string>
+    <string name="pestana_pedidos">Pedidos</string>
+    <string name="pestana_finanzas">Finanzas</string>
+    <string name="pestana_personal">Personal</string>
+    <string name="pestana_platos">Platos</string>
+
+    <!-- Sub-pestañas -->
+    <string name="finanzas_resumen">Resumen</string>
+    <string name="finanzas_ingresos">Ingresos</string>
+    <string name="finanzas_gastos">Gastos</string>
+    <string name="gastos_insumos">Insumos</string>
+    <string name="gastos_sueldos">Sueldos</string>
+    <string name="gastos_otros">Otros</string>
+    <string name="personal_asistencia">Asistencia</string>
+    <string name="personal_empleados">Empleados</string>
+
+    <!-- Pantallas -->
+    <string name="ajustes_titulo">Ajustes</string>
+    <string name="abrir_ajustes">Abrir ajustes</string>
+    <string name="volver">Volver</string>
+    <string name="disponible_en_fase">Disponible en la Fase %1$d</string>
+
+    <!-- Componentes -->
+    <string name="aceptar">Aceptar</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="ahora">Ahora</string>
+    <string name="moneda_prefijo">Bs</string>
+    <string name="monto_no_valido">Escribe un monto válido, por ejemplo 12,50</string>
+    <string name="elegir_fecha">Elegir fecha</string>
+    <string name="elegir_hora">Elegir hora</string>
+    <string name="sin_hora">--:--</string>
+    <string name="periodo_anterior">Periodo anterior</string>
+    <string name="periodo_siguiente">Periodo siguiente</string>
+    <string name="crear_opcion">Crear «%1$s»</string>
+    <string name="sin_resultados">No hay resultados</string>
+
+    <!-- Enums (ESPECIFICACION §4.3) -->
+    <string name="tipo_unidad_peso">Peso</string>
+    <string name="tipo_unidad_volumen">Volumen</string>
+    <string name="tipo_unidad_cantidad">Cantidad</string>
+    <string name="tipo_unidad_otro">Otra (sin conversión)</string>
+    <string name="tipo_pago_sueldo">Sueldo</string>
+    <string name="tipo_pago_adelanto">Adelanto</string>
+    <string name="tipo_pago_bono">Bono / aguinaldo</string>
+    <string name="tipo_pago_otro">Otro</string>
+    <string name="metodo_pago_efectivo">Efectivo</string>
+    <string name="metodo_pago_qr">QR</string>
+    <string name="metodo_pago_transferencia">Transferencia</string>
+    <string name="categoria_gasto_gas">Gas (garrafa)</string>
+    <string name="categoria_gasto_servicios">Luz, agua, internet</string>
+    <string name="categoria_gasto_alquiler">Alquiler</string>
+    <string name="categoria_gasto_transporte">Transporte</string>
+    <string name="categoria_gasto_mantenimiento">Mantenimiento y reparaciones</string>
+    <string name="categoria_gasto_otro">Otro</string>
 </resources>

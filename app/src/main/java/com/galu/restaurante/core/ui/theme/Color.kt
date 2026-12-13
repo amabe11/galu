@@ -1,0 +1,52 @@
+package com.galu.restaurante.core.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+// Paleta cálida: terracota (primario), mostaza (secundario), oliva (terciario) y fondos crema.
+
+// Tema claro
+val Terracota = Color(0xFF9C4127)
+val TerracotaContenedor = Color(0xFFFFDBD0)
+val TerracotaOscuraTexto = Color(0xFF3A0B00)
+val Mostaza = Color(0xFF7A5900)
+val MostazaContenedor = Color(0xFFFFDF9E)
+val MostazaOscuraTexto = Color(0xFF261A00)
+val Oliva = Color(0xFF4F6339)
+val OlivaContenedor = Color(0xFFD1E9B3)
+val OlivaOscuraTexto = Color(0xFF0F2000)
+val Crema = Color(0xFFFFF8F0)
+val CremaTexto = Color(0xFF221A15)
+val CremaVariante = Color(0xFFF3DFD3)
+val CremaVarianteTexto = Color(0xFF53433D)
+val CremaContenedorMasBajo = Color(0xFFFFFFFF)
+val CremaContenedorBajo = Color(0xFFFCF1E8)
+val CremaContenedor = Color(0xFFF6EBE2)
+val CremaContenedorAlto = Color(0xFFF1E5DC)
+val CremaContenedorMasAlto = Color(0xFFEBE0D7)
+val ContornoClaro = Color(0xFF85736B)
+val ContornoVarianteClaro = Color(0xFFD8C2B8)
+val ErrorClaro = Color(0xFFBA1A1A)
+val ErrorContenedorClaro = Color(0xFFFFDAD6)
+val ErrorTextoClaro = Color(0xFF410002)
+
+// Tema oscuro
+val TerracotaClara = Color(0xFFFFB59F)
+val TerracotaClaraTexto = Color(0xFF5E1704)
+val TerracotaContenedorOscuro = Color(0xFF7D2B13)
+val MostazaClara = Color(0xFFF0C048)
+val MostazaClaraTexto = Color(0xFF402D00)
+val MostazaContenedorOscuro = Color(0xFF5C4300)
+val OlivaClara = Color(0xFFB5CD99)
+val OlivaClaraTexto = Color(0xFF223510)
+val OlivaContenedorOscuro = Color(0xFF384B24)
+val FondoOscuro = Color(0xFF1A120E)
+val FondoOscuroTexto = Color(0xFFF1DFD8)
+val FondoOscuroContenedorMasBajo = Color(0xFF140D0A)
+val FondoOscuroContenedorBajo = Color(0xFF221A16)
+val FondoOscuroContenedor = Color(0xFF271E1A)
+val FondoOscuroContenedorAlto = Color(0xFF322824)
+val FondoOscuroContenedorMasAlto = Color(0xFF3D332E)
+val ContornoOscuro = Color(0xFFA08D85)
+val ErrorOscuro = Color(0xFFFFB4AB)
+val ErrorOscuroTexto = Color(0xFF690005)
+val ErrorContenedorOscuro = Color(0xFF93000A)

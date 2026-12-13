@@ -168,7 +168,17 @@ Proyecto en `C:\Users\alejo\Documents\galu-app`. `JAVA_HOME` apunta a un JDK 25 
 | 9 | `docs/fases/09-pulido-entrega.md` | Pulido, migraciones obligatorias y APK final |
 
 ## 15. Estado del proyecto
-- Fases terminadas: 0 (entorno: AGP 9.5.3, Gradle 9.6.0, compileSdk 37, proyecto en `galu-app`).
-- Siguiente fase: 1.
+- Fases terminadas:
+  - 0 (entorno: AGP 9.5.3, Gradle 9.6.0, compileSdk 37, proyecto en `galu-app`).
+  - 1 (base: dependencias, tema, navegación, base de datos v1 con datos iniciales, dominio, componentes y ajustes).
+- Siguiente fase: 2.
 - ¿Ya se usa la app con datos reales?: no.
-- Notas: —
+- Notas:
+  - AGP 9.5.3 trae **Kotlin 2.2.10**. Las bibliotecas que en su versión más nueva exigen Kotlin 2.3 o más quedaron en su última versión compatible: Hilt 2.59.2, kotlinx-serialization-json 1.9.0 y Coil 3.3.0. KSP 2.3.15 funciona. Antes de subir una versión, revisar qué `kotlin-stdlib` pide.
+  - Íconos: `material-icons-extended` 1.7.8 en todo el proyecto.
+  - Robolectric 4.18.1 corre con el SDK 37 sin configuración extra.
+  - El `Clock` llega a los Composables mediante `core/ui/LocalClock` (lo provee `MainActivity`).
+  - `Fechas` usa nombres de días y meses propios (sin el punto de «dic.» que agrega Java).
+  - `Fechas.semanasDelMes` recorta las semanas a los días del mes.
+  - Búsquedas sin distinguir mayúsculas ni tildes: `core/domain/Textos`.
+  - `SelectorPeriodo` usa la lógica de `core/domain/Periodo`.
