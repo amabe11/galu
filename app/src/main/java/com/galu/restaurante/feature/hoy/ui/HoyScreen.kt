@@ -52,6 +52,7 @@ import java.time.LocalDate
 @Composable
 fun HoyScreen(
     onAbrirAjustes: () -> Unit,
+    onAbrirRespaldo: () -> Unit,
     onAbrirCierre: (LocalDate) -> Unit,
     onAbrirDia: (LocalDate) -> Unit,
     onIrAPedidos: () -> Unit,
@@ -108,6 +109,7 @@ fun HoyScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            RecordatorioRespaldo(onAbrirRespaldo)
             // Ingresos de hoy (el cierre).
             Tarjeta(R.string.hoy_ingresos, onClick = { onAbrirCierre(estado.fecha) }) {
                 val ingresos = dia.ingresosCentavos

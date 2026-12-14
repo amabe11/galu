@@ -72,6 +72,8 @@ object SeedDatos : RoomDatabase.Callback() {
         insertar(db)
     }
 
+    val nombresInsumos: List<String> = INSUMOS.values.flatten().map { it.first }
+
     /** Inserta las unidades y los insumos predefinidos. También se usa al borrar todos los datos. */
     fun insertar(db: SupportSQLiteDatabase) {
         UNIDADES.forEach { unidad ->

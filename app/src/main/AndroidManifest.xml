@@ -13,6 +13,13 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Galu">
         <activity
+            android:name=".core.data.backup.ReinicioRespaldoActivity"
+            android:exported="false"
+            android:process=":restauracion"
+            android:excludeFromRecents="true"
+            android:taskAffinity="${applicationId}.restauracion"
+            android:theme="@style/Theme.Galu" />
+        <activity
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"

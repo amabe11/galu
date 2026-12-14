@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
@@ -15,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Info
@@ -39,11 +40,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
@@ -55,16 +61,23 @@ import com.galu.restaurante.R
 import com.galu.restaurante.core.domain.Fechas
 import java.time.DayOfWeek
 
-/** Ajustes de la app. El respaldo y la exportación llegan en la Fase 7. */
+/** Ajustes de la app y acceso al respaldo y la exportación. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AjustesScreen(
     onVolver: () -> Unit,
     onAbrirUnidades: () -> Unit,
     onAbrirInsumos: () -> Unit,
+    mostrarRespaldo: Boolean = false,
     viewModel: AjustesViewModel = hiltViewModel(),
+    respaldo: RespaldoViewModel = hiltViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
+    val seccionRespaldo = remember { BringIntoViewRequester() }
+    var seccionColocada by remember { mutableStateOf(false) }
+    LaunchedEffect(mostrarRespaldo, seccionColocada) {
+        if (mostrarRespaldo && seccionColocada) seccionRespaldo.bringIntoView()
+    }
 
     Scaffold(
         topBar = {
@@ -97,8 +110,10 @@ fun AjustesScreen(
             Opcion(Icons.Filled.Scale, stringResource(R.string.ajustes_unidades), null, onAbrirUnidades, flecha = true)
             Opcion(Icons.Filled.Inventory2, stringResource(R.string.ajustes_insumos), null, onAbrirInsumos, flecha = true)
             HorizontalDivider()
-            Seccion(R.string.ajustes_respaldo)
-            Opcion(Icons.Filled.Backup, stringResource(R.string.ajustes_respaldo), stringResource(R.string.disponible_en_fase, 7), null)
+            Column(Modifier.bringIntoViewRequester(seccionRespaldo).onGloballyPositioned { seccionColocada = true }) {
+                Seccion(R.string.ajustes_respaldo)
+                RespaldoControles(respaldo, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), !estado.trabajando)
+            }
             if (estado.herramientasPrueba) {
                 HorizontalDivider()
                 Seccion(R.string.ajustes_pruebas)
@@ -132,6 +147,7 @@ fun AjustesScreen(
         )
         null -> Unit
     }
+    DialogosRespaldo(respaldo)
 }
 
 @Composable

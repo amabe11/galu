@@ -13,9 +13,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -23,6 +29,9 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,12 +44,16 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.galu.restaurante.R
+import com.galu.restaurante.core.data.backup.SolicitudCsv
+import com.galu.restaurante.core.data.backup.TipoExportacion
 import com.galu.restaurante.core.domain.Dinero
 import com.galu.restaurante.core.domain.GastoPorTipo
 import com.galu.restaurante.core.domain.ModoPeriodo
 import com.galu.restaurante.core.domain.ResumenPeriodo
 import com.galu.restaurante.core.domain.TipoGasto
 import com.galu.restaurante.core.ui.components.SelectorPeriodo
+import com.galu.restaurante.feature.ajustes.ui.DialogosRespaldo
+import com.galu.restaurante.feature.ajustes.ui.RespaldoViewModel
 import java.time.LocalDate
 
 /** Modos del selector «Semana | Mes». */
@@ -59,23 +72,39 @@ fun ResumenScreen(
     onAbrirDia: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ResumenViewModel = hiltViewModel(),
+    exportacion: RespaldoViewModel = hiltViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     val resumen = estado.resumen
+    var menu by rememberSaveable { mutableStateOf(false) }
 
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item(key = "modo") {
-            SingleChoiceSegmentedButtonRow(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 12.dp),
-            ) {
-                MODOS.forEachIndexed { indice, (modo, texto) ->
-                    SegmentedButton(
-                        selected = estado.modo == modo,
-                        onClick = { viewModel.elegirModo(modo) },
-                        shape = SegmentedButtonDefaults.itemShape(indice, MODOS.size),
-                    ) { Text(stringResource(texto)) }
+            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
+                    MODOS.forEachIndexed { indice, (modo, texto) ->
+                        SegmentedButton(
+                            selected = estado.modo == modo,
+                            onClick = { viewModel.elegirModo(modo) },
+                            shape = SegmentedButtonDefaults.itemShape(indice, MODOS.size),
+                        ) { Text(stringResource(texto)) }
+                    }
+                }
+                Box {
+                    IconButton(onClick = { menu = true }, enabled = resumen != null && !estado.cargando) {
+                        Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.csv_exportar))
+                    }
+                    DropdownMenu(expanded = menu && resumen != null, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.csv_exportar)) },
+                            onClick = {
+                                menu = false
+                                resumen?.let {
+                                    exportacion.prepararCsv(SolicitudCsv(TipoExportacion.RESUMEN, it.desde, it.hasta, it))
+                                }
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -135,6 +164,7 @@ fun ResumenScreen(
             Desglose(resumen, mostrarNotaSueldos = estado.modo == ModoPeriodo.SEMANA, modifier = Modifier.padding(16.dp))
         }
     }
+    DialogosRespaldo(exportacion)
 }
 
 /** Ingresos, gastos y ganancia neta del periodo, con el aviso de días sin cierre. */

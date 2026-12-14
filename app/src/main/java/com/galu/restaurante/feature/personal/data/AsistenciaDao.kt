@@ -42,6 +42,13 @@ interface AsistenciaDao {
     )
     fun observarPorFecha(fecha: LocalDate): Flow<List<AsistenciaDetalle>>
 
+    @Query(
+        "SELECT a.*, e.nombre AS empleadoNombre, e.cargo AS empleadoCargo FROM asistencias a " +
+            "JOIN empleados e ON e.id = a.empleadoId WHERE a.fecha BETWEEN :desde AND :hasta " +
+            "ORDER BY a.fecha, a.horaEntrada IS NULL, a.horaEntrada, e.nombre COLLATE NOCASE, a.id",
+    )
+    suspend fun listarEntre(desde: LocalDate, hasta: LocalDate): List<AsistenciaDetalle>
+
     /** Asistencias de un empleado entre dos fechas (incluidas), de la más vieja a la más nueva. */
     @Query("SELECT * FROM asistencias WHERE empleadoId = :empleadoId AND fecha BETWEEN :desde AND :hasta ORDER BY fecha")
     fun observarDeEmpleadoEntre(empleadoId: Long, desde: LocalDate, hasta: LocalDate): Flow<List<AsistenciaEntity>>

@@ -3,6 +3,7 @@ package com.galu.restaurante.core.data.db
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.galu.restaurante.core.data.backup.EstadoRespaldoDao
 import com.galu.restaurante.feature.finanzas.data.CierreDiarioDao
 import com.galu.restaurante.feature.finanzas.data.CierreDiarioEntity
 import com.galu.restaurante.feature.finanzas.data.GastoOtroDao
@@ -43,7 +44,7 @@ import com.galu.restaurante.feature.platos.data.PlatoEntity
         CierreDiarioEntity::class,
         GastoOtroEntity::class,
     ],
-    version = 1,
+    version = AppDatabase.VERSION_ESQUEMA,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -59,8 +60,10 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun pedidoDao(): PedidoDao
     abstract fun cierreDiarioDao(): CierreDiarioDao
     abstract fun gastoOtroDao(): GastoOtroDao
+    abstract fun estadoRespaldoDao(): EstadoRespaldoDao
 
     companion object {
+        const val VERSION_ESQUEMA = 1
         const val NOMBRE_ARCHIVO = "galu.db"
     }
 }

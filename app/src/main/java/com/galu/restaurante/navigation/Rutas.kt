@@ -20,7 +20,7 @@ data object PersonalRuta
 data object PlatosRuta
 
 @Serializable
-data object AjustesRuta
+data class AjustesRuta(val mostrarRespaldo: Boolean = false)
 
 /** Cierre del día [fecha] (epochDay): si ya existe se edita. */
 @Serializable

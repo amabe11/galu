@@ -64,6 +64,13 @@ abstract class PedidoDao {
     )
     abstract fun observarPorFecha(fecha: LocalDate): Flow<List<PedidoConDetalle>>
 
+    @Transaction
+    @Query(
+        "SELECT * FROM pedidos_externos WHERE fecha BETWEEN :desde AND :hasta " +
+            "ORDER BY fecha, horaPedido IS NULL, horaPedido, id",
+    )
+    abstract suspend fun listarEntre(desde: LocalDate, hasta: LocalDate): List<PedidoConDetalle>
+
     /** Pedidos de cualquier fecha por entregar, con vajilla por recoger o por cobrar (§5.6). */
     @Transaction
     @Query(

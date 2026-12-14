@@ -120,7 +120,8 @@ fun AppNavHost(
         ) {
             composable<HoyRuta> {
                 HoyScreen(
-                    onAbrirAjustes = { navController.navigate(AjustesRuta) },
+                    onAbrirAjustes = { navController.navigate(AjustesRuta()) },
+                    onAbrirRespaldo = { navController.navigate(AjustesRuta(mostrarRespaldo = true)) },
                     onAbrirCierre = { navController.navigate(CierreDiaRuta(it.toEpochDay())) },
                     onAbrirDia = { navController.navigate(DiaDetalleRuta(it.toEpochDay())) },
                     onIrAPedidos = { navController.irAPestana(Pestana.PEDIDOS) },
@@ -273,6 +274,7 @@ fun AppNavHost(
                     onVolver = { navController.volverDesde(entrada) },
                     onAbrirUnidades = { navController.navigate(UnidadesRuta) },
                     onAbrirInsumos = { navController.navigate(InsumosRuta) },
+                    mostrarRespaldo = entrada.toRoute<AjustesRuta>().mostrarRespaldo,
                 )
             }
         }

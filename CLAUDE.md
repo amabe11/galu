@@ -176,7 +176,8 @@ Proyecto en `C:\Users\alejo\Documents\galu-app`. `JAVA_HOME` apunta a un JDK 25 
   - 4 (personal: asistencia diaria con «¿Quién vino?», empleados, detalle mensual con saldo, pagos de sueldo y Gastos › Sueldos).
   - 5 (pedidos de afuera: lista con filtros y acciones rápidas, formulario con platos o total rápido, clientes con deuda, pedidos en Asistencia y en el detalle del empleado).
   - 6 (finanzas y Hoy: cierre del día, Ingresos, Gastos › Otros, Resumen semanal y mensual con gráfico, detalle del día, pantalla Hoy, Ajustes y datos de prueba en debug).
-- Siguiente fase: 7.
+  - 7 (respaldo automático de Android, ZIP manual, restauración, recordatorio en Hoy y exportación a CSV).
+- Siguiente fase: 8.
 - ¿Ya se usa la app con datos reales?: no.
 - Notas:
   - AGP 9.5.3 trae **Kotlin 2.2.10**. Las bibliotecas que en su versión más nueva exigen Kotlin 2.3 o más quedaron en su última versión compatible: Hilt 2.59.2, kotlinx-serialization-json 1.9.0 y Coil 3.3.0. KSP 2.3.15 funciona. Antes de subir una versión, revisar qué `kotlin-stdlib` pide.
@@ -217,3 +218,6 @@ Proyecto en `C:\Users\alejo\Documents\galu-app`. `JAVA_HOME` apunta a un JDK 25 
   - Ajustes (solo debug): `core/data/demo/DatosPrueba` carga 5 semanas con semilla fija (marca a sus empleados con la nota «Dato de prueba» para no repetir) y borra todo con `clearAllTables` + `SeedDatos.insertar`. Se ocultan con `BuildConfig.DEBUG`.
   - `CampoConSugerencias` acepta `error` y `ayuda`. `GraficoBarras` (Canvas) está en `feature/finanzas/ui`.
   - Tests: `prueba/DatosFinanzas.kt` (`cierre`, `gastoOtro`, `escenarioDosDias` con los días 1 y 2 de §11, `resumenRepository(reloj)`) y `relojEn(fecha)` en `Prueba.kt`.
+  - Respaldo: `core/data/backup/GestorRespaldo` guarda la base, las fotos de platos y el DataStore. El ZIP lleva la fecha del respaldo en las preferencias. La restauración valida primero la copia temporal, adapta las rutas de fotos al dispositivo y usa un proceso aparte para reemplazar los archivos con Room y DataStore cerrados. Si el reemplazo se interrumpe, se recuperan los archivos originales al abrir la app.
+  - CSV: `ExportadorCsv` genera el formato para Excel en español. En pedidos con varios ítems, se escribe el importe total y lo cobrado solo en la primera fila para que se puedan sumar las columnas. Ajustes permite elegir semana o mes para el resumen y un rango de fechas para el detalle.
+  - Verificación de la Fase 7: 273 tests y APK debug. En el emulador se guardó un ZIP con una foto, se desinstaló y reinstaló una copia de prueba y se verificó la recuperación de los datos y la foto. Se comprobó el recordatorio y el CSV semanal guardado en Descargas.
