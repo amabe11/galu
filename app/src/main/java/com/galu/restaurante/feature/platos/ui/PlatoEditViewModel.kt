@@ -134,7 +134,7 @@ class PlatoEditViewModel @Inject constructor(
 
     fun guardar() {
         val estado = _uiState.value
-        if (estado.guardando || estado.cargando) return
+        if (estado.guardando || estado.cargando || estado.procesandoFoto) return
         val nombre = estado.nombre.trim()
         val categoria = estado.categoria.trim()
         val precio = Dinero.parsear(estado.precioTexto)
@@ -212,9 +212,27 @@ class PlatoEditViewModel @Inject constructor(
             _uiState.update { it.copy(procesandoFoto = false, aviso = R.string.plato_error_foto) }
             return
         }
-        descartarPendiente()
+        adoptarFoto(ruta, null)
+    }
+
+    /** La búsqueda transfiere la foto procesada al borrador. Se confirma solo al guardar el plato. */
+    fun usarFotoInternet(ruta: String, descripcion: String?): Boolean {
+        val estado = _uiState.value
+        if (estado.cargando || estado.guardando || estado.procesandoFoto || estado.terminado) return false
+        adoptarFoto(ruta, descripcion)
+        return true
+    }
+
+    private fun adoptarFoto(ruta: String, descripcion: String?) {
+        if (fotoPendiente != ruta) descartarPendiente()
         fotoPendiente = ruta
-        _uiState.update { it.copy(procesandoFoto = false, fotoRuta = ruta) }
+        _uiState.update {
+            it.copy(
+                procesandoFoto = false,
+                fotoRuta = ruta,
+                descripcion = if (it.descripcion.isBlank() && descripcion != null) descripcion else it.descripcion,
+            )
+        }
     }
 
     /** Borra la foto nueva que no se llegó a guardar (la original se borra recién al guardar). */

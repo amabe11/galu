@@ -38,6 +38,9 @@ data class DiaDetalleRuta(val fecha: Long)
 @Serializable
 data class PlatoEditRuta(val id: Long? = null)
 
+@Serializable
+data class BuscarFotoRuta(val nombre: String, val platoId: Long?, val ofrecerDescripcion: Boolean)
+
 /** Primer uso de Platos, abierto desde el menú ⋮ («Agregar desde catálogo boliviano»). */
 @Serializable
 data object OnboardingPlatosRuta

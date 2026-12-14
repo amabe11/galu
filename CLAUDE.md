@@ -177,7 +177,8 @@ Proyecto en `C:\Users\alejo\Documents\galu-app`. `JAVA_HOME` apunta a un JDK 25 
   - 5 (pedidos de afuera: lista con filtros y acciones rápidas, formulario con platos o total rápido, clientes con deuda, pedidos en Asistencia y en el detalle del empleado).
   - 6 (finanzas y Hoy: cierre del día, Ingresos, Gastos › Otros, Resumen semanal y mensual con gráfico, detalle del día, pantalla Hoy, Ajustes y datos de prueba en debug).
   - 7 (respaldo automático de Android, ZIP manual, restauración, recordatorio en Hoy y exportación a CSV).
-- Siguiente fase: 8.
+  - 8 (búsqueda de fotos en Wikipedia desde Platos, vista previa y descripción opcional).
+- Siguiente fase: 9.
 - ¿Ya se usa la app con datos reales?: no.
 - Notas:
   - AGP 9.5.3 trae **Kotlin 2.2.10**. Las bibliotecas que en su versión más nueva exigen Kotlin 2.3 o más quedaron en su última versión compatible: Hilt 2.59.2, kotlinx-serialization-json 1.9.0 y Coil 3.3.0. KSP 2.3.15 funciona. Antes de subir una versión, revisar qué `kotlin-stdlib` pide.
@@ -221,3 +222,6 @@ Proyecto en `C:\Users\alejo\Documents\galu-app`. `JAVA_HOME` apunta a un JDK 25 
   - Respaldo: `core/data/backup/GestorRespaldo` guarda la base, las fotos de platos y el DataStore. El ZIP lleva la fecha del respaldo en las preferencias. La restauración valida primero la copia temporal, adapta las rutas de fotos al dispositivo y usa un proceso aparte para reemplazar los archivos con Room y DataStore cerrados. Si el reemplazo se interrumpe, se recuperan los archivos originales al abrir la app.
   - CSV: `ExportadorCsv` genera el formato para Excel en español. En pedidos con varios ítems, se escribe el importe total y lo cobrado solo en la primera fila para que se puedan sumar las columnas. Ajustes permite elegir semana o mes para el resumen y un rango de fechas para el detalle.
   - Verificación de la Fase 7: 273 tests y APK debug. En el emulador se guardó un ZIP con una foto, se desinstaló y reinstaló una copia de prueba y se verificó la recuperación de los datos y la foto. Se comprobó el recordatorio y el CSV semanal guardado en Descargas.
+  - Fotos de Wikipedia: `FotosInternetRepository` usa Retrofit y el mismo cliente HTTPS de OkHttp que Coil. Prioriza la clave del catálogo, admite miniaturas de `thumb.wikimedia.org` y `upload.wikimedia.org`, y usa el tamaño original si falla la descarga de 960 px.
+  - La vista previa se transfiere al borrador del plato. Guardar confirma el cambio y reemplaza el archivo anterior. Salir sin guardar descarta la foto nueva. La búsqueda se hace plato por plato.
+  - Verificación de la Fase 8: 281 tests y APK debug. En el emulador se comprobó la búsqueda, el guardado local, el aviso en modo avión y el descarte de una foto sin cambiar la anterior.

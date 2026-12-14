@@ -53,8 +53,10 @@ import com.galu.restaurante.feature.personal.ui.EmpleadoDetalleScreen
 import com.galu.restaurante.feature.personal.ui.EmpleadoEditScreen
 import com.galu.restaurante.feature.personal.ui.PagoEditScreen
 import com.galu.restaurante.feature.personal.ui.PersonalScreen
+import com.galu.restaurante.feature.platos.ui.BuscarFotoScreen
 import com.galu.restaurante.feature.platos.ui.OnboardingPlatosScreen
 import com.galu.restaurante.feature.platos.ui.PlatoEditScreen
+import com.galu.restaurante.feature.platos.ui.PlatoEditViewModel
 import com.galu.restaurante.feature.platos.ui.PlatosScreen
 
 /** Barra inferior con las 5 pestañas y el grafo de navegación de la app. */
@@ -185,7 +187,24 @@ fun AppNavHost(
                     onAgregarDesdeCatalogo = { navController.navigate(OnboardingPlatosRuta) },
                 )
             }
-            composable<PlatoEditRuta> { entrada -> PlatoEditScreen(onVolver = { navController.volverDesde(entrada) }) }
+            composable<PlatoEditRuta> { entrada ->
+                PlatoEditScreen(
+                    onVolver = { navController.volverDesde(entrada) },
+                    onBuscarFoto = { nombre, descripcion ->
+                        if (navController.currentBackStackEntry == entrada) {
+                            navController.navigate(BuscarFotoRuta(nombre, entrada.toRoute<PlatoEditRuta>().id, descripcion))
+                        }
+                    },
+                )
+            }
+            composable<BuscarFotoRuta> { entrada ->
+                val editor = remember(entrada) { navController.getBackStackEntry<PlatoEditRuta>() }
+                val modeloEditor: PlatoEditViewModel = hiltViewModel(editor)
+                BuscarFotoScreen(
+                    onVolver = { navController.volverDesde(entrada) },
+                    onUsarFoto = modeloEditor::usarFotoInternet,
+                )
+            }
             composable<OnboardingPlatosRuta> { entrada ->
                 OnboardingPlatosScreen(
                     onTerminado = { navController.volverDesde(entrada) },

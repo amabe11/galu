@@ -74,6 +74,17 @@
     <string name="plato_precio">Precio</string>
     <string name="plato_descripcion">Descripción (opcional)</string>
     <string name="foto_galeria">Galería</string>
+    <string name="foto_buscar_internet">Buscar foto en internet</string>
+    <string name="foto_internet_consulta">Nombre del plato</string>
+    <string name="foto_internet_buscar">Buscar</string>
+    <string name="foto_internet_sin_conexion">No hay internet. Usa la cámara o la galería.</string>
+    <string name="foto_internet_sin_resultados">No se encontraron fotos para «%1$s».</string>
+    <string name="foto_internet_desambiguacion">Este resultado puede referirse a varios temas. Elige otro.</string>
+    <string name="foto_internet_error">No se pudo obtener la foto. Intenta de nuevo o usa la cámara o la galería.</string>
+    <string name="foto_internet_usar">Usar esta foto</string>
+    <string name="foto_internet_usar_descripcion">Usar también la descripción</string>
+    <string name="foto_internet_fuente">Ver fuente en Wikipedia</string>
+    <string name="foto_internet_sin_navegador">No hay un navegador disponible.</string>
     <string name="foto_camara">Cámara</string>
     <string name="foto_quitar">Quitar</string>
     <string name="plato_error_nombre">Escribe el nombre del plato</string>

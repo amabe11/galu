@@ -9,8 +9,10 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.galu.restaurante.core.data.db.AppDatabase
+import com.galu.restaurante.core.data.ResultadoGuardado
 import com.galu.restaurante.core.data.files.AlmacenFotos
 import com.galu.restaurante.core.ui.Mensajes
+import com.galu.restaurante.feature.platos.data.PlatoEntity
 import com.galu.restaurante.feature.platos.data.PlatosRepository
 import com.galu.restaurante.prueba.MainDispatcherRule
 import com.galu.restaurante.prueba.baseEnMemoria
@@ -71,10 +73,11 @@ class PlatoEditFotosTest {
     private fun fotosGuardadas(): List<File> = carpetaFotos.listFiles()?.toList().orEmpty()
 
     /** Crea el ViewModel dentro de un ViewModelStore para poder cerrarlo como lo hace Android. */
-    private fun crearViewModel(store: ViewModelStore): PlatoEditViewModel {
+    private fun crearViewModel(store: ViewModelStore, platoId: Long? = null): PlatoEditViewModel {
         val factory = viewModelFactory {
             initializer {
-                PlatoEditViewModel(SavedStateHandle(), repo, Mensajes(), CoroutineScope(Dispatchers.IO))
+                val estado = if (platoId == null) SavedStateHandle() else SavedStateHandle(mapOf("id" to platoId))
+                PlatoEditViewModel(estado, repo, Mensajes(), CoroutineScope(Dispatchers.IO))
             }
         }
         return ViewModelProvider.create(store, factory)[PlatoEditViewModel::class]
@@ -118,6 +121,37 @@ class PlatoEditFotosTest {
         esperarHasta { !File(ruta).exists() }
         assertFalse(File(ruta).exists())
         assertTrue(db.platoDao().observar(true).first().isEmpty())
+    }
+
+    @Test
+    fun fotoDeInternetSeDescartaAlSalirYLuegoReemplazaLaAnteriorSoloAlGuardar() = runTest {
+        val fotoInicial = repo.cambiarFoto(imagenDePrueba(), null)
+        val plato = repo.guardar(
+            PlatoEntity(nombre = "Silpancho", categoria = "Platos", precioCentavos = 2500, fotoRuta = fotoInicial,
+                descripcion = "Descripción propia", creadoEn = 0, actualizadoEn = 0),
+        ) as ResultadoGuardado.Guardado
+        val anterior = checkNotNull(db.platoDao().obtenerPorId(plato.id)?.fotoRuta)
+        val store = ViewModelStore()
+        val borrador = crearViewModel(store, plato.id)
+        borrador.uiState.first { !it.cargando }
+        val primeraSugerencia = repo.cambiarFoto(imagenDePrueba(), plato.id)
+        assertTrue(primeraSugerencia != anterior)
+        assertTrue(borrador.usarFotoInternet(primeraSugerencia, "Descripción de Wikipedia"))
+        assertEquals(anterior, db.platoDao().obtenerPorId(plato.id)?.fotoRuta)
+        store.clear()
+        esperarHasta { !File(primeraSugerencia).exists() }
+        assertTrue(File(anterior).isFile)
+
+        val editor = crearViewModel(ViewModelStore(), plato.id)
+        editor.uiState.first { !it.cargando }
+        val siguiente = repo.cambiarFoto(imagenDePrueba(), plato.id)
+        assertTrue(editor.usarFotoInternet(siguiente, "Descripción de Wikipedia"))
+        assertEquals("Descripción propia", editor.uiState.value.descripcion)
+        editor.guardar()
+        editor.uiState.first { it.terminado }
+        assertEquals(siguiente, db.platoDao().obtenerPorId(plato.id)?.fotoRuta)
+        assertTrue(File(siguiente).isFile)
+        assertFalse(File(anterior).exists())
     }
 
     /** Espera (en tiempo real) a que se cumpla la condición; el borrado corre en otro hilo. */

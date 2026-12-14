@@ -52,11 +52,23 @@ class AlmacenFotos @Inject constructor(
             orientada
         }
 
-        carpetaFotos.mkdirs()
-        val archivo = File(carpetaFotos, "plato_${platoId ?: NUEVO}_${clock.millis()}.jpg")
-        archivo.outputStream().use { final.compress(Bitmap.CompressFormat.JPEG, CALIDAD_JPEG, it) }
-        setOf(original, orientada, final).forEach(Bitmap::recycle)
-        archivo.absolutePath
+        try {
+            carpetaFotos.mkdirs()
+            val archivo = generateSequence(clock.millis()) { it + 1 }
+                .map { File(carpetaFotos, "plato_${platoId ?: NUEVO}_$it.jpg") }
+                .first { it.createNewFile() }
+            try {
+                archivo.outputStream().use {
+                    if (!final.compress(Bitmap.CompressFormat.JPEG, CALIDAD_JPEG, it)) throw IOException("No se pudo guardar la foto")
+                }
+                archivo.absolutePath
+            } catch (error: Exception) {
+                archivo.delete()
+                throw error
+            }
+        } finally {
+            setOf(original, orientada, final).forEach(Bitmap::recycle)
+        }
     }
 
     /** Renombra la foto de un plato recién creado para que lleve su id. Devuelve la ruta nueva. */

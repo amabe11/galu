@@ -57,6 +57,7 @@ import com.galu.restaurante.core.ui.components.SelectorBuscable
 @Composable
 fun PlatoEditScreen(
     onVolver: () -> Unit,
+    onBuscarFoto: (nombre: String, ofrecerDescripcion: Boolean) -> Unit,
     viewModel: PlatoEditViewModel = hiltViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
@@ -124,6 +125,13 @@ fun PlatoEditScreen(
                 },
                 onQuitar = viewModel::quitarFoto,
             )
+            OutlinedButton(
+                onClick = { onBuscarFoto(estado.nombre.trim(), estado.descripcion.isBlank()) },
+                enabled = estado.nombre.isNotBlank() && !estado.guardando && !estado.procesandoFoto,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.foto_buscar_internet))
+            }
             OutlinedTextField(
                 value = estado.nombre,
                 onValueChange = viewModel::cambiarNombre,

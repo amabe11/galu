@@ -1,0 +1,21 @@
+{
+  "pages": [
+    {
+      "key": "Sopa_de_maní",
+      "title": "Sopa de maní",
+      "description": "Página de desambiguación",
+      "thumbnail": { "url": "//upload.wikimedia.org/thumb/desambiguacion.jpg" }
+    },
+    {
+      "key": "Maní",
+      "title": "Maní"
+    },
+    {
+      "key": "Sopa_de_maní_(Bolivia)",
+      "title": "Sopa de maní (Bolivia)",
+      "description": "Plato de Bolivia",
+      "thumbnail": { "url": "//thumb.wikimedia.org/thumb/sopa.jpg", "width": 60 }
+    }
+  ],
+  "campoNuevo": true
+}
