@@ -10,16 +10,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.galu.restaurante.R
 import java.time.LocalDate
 
-private val PESTANAS = listOf(R.string.personal_asistencia, R.string.personal_empleados)
-private const val TAB_ASISTENCIA = 0
+/** Título de cada sub-pestaña, en el orden de [PestanaPersonal]. */
+private val TITULOS = mapOf(
+    PestanaPersonal.ASISTENCIA to R.string.personal_asistencia,
+    PestanaPersonal.EMPLEADOS to R.string.personal_empleados,
+)
 
 /** Personal: Asistencia · Empleados. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -28,23 +30,24 @@ fun PersonalScreen(
     onNuevoEmpleado: () -> Unit,
     onAbrirEmpleado: (Long) -> Unit,
     onAbrirPedidos: (empleadoId: Long, fecha: LocalDate) -> Unit,
+    viewModel: PersonalViewModel = hiltViewModel(),
 ) {
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val pestana by viewModel.pestana.collectAsStateWithLifecycle()
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.pestana_personal)) }) }) { padding ->
         Column(Modifier.padding(padding)) {
-            PrimaryTabRow(selectedTabIndex = tab) {
-                PESTANAS.forEachIndexed { indice, titulo ->
+            PrimaryTabRow(selectedTabIndex = pestana.ordinal) {
+                PestanaPersonal.entries.forEach { opcion ->
                     Tab(
-                        selected = tab == indice,
-                        onClick = { tab = indice },
-                        text = { Text(stringResource(titulo)) },
+                        selected = pestana == opcion,
+                        onClick = { viewModel.elegir(opcion) },
+                        text = { Text(stringResource(TITULOS.getValue(opcion))) },
                     )
                 }
             }
-            if (tab == TAB_ASISTENCIA) {
-                AsistenciaScreen(onAbrirPedidos = onAbrirPedidos)
-            } else {
-                EmpleadosScreen(onNuevoEmpleado = onNuevoEmpleado, onAbrirEmpleado = onAbrirEmpleado)
+            when (pestana) {
+                PestanaPersonal.ASISTENCIA -> AsistenciaScreen(onAbrirPedidos = onAbrirPedidos)
+                PestanaPersonal.EMPLEADOS ->
+                    EmpleadosScreen(onNuevoEmpleado = onNuevoEmpleado, onAbrirEmpleado = onAbrirEmpleado)
             }
         }
     }

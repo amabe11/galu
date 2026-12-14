@@ -1,6 +1,5 @@
 package com.galu.restaurante.feature.finanzas.ui
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,38 +14,22 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.galu.restaurante.R
-import com.galu.restaurante.core.ui.components.EstadoVacio
 import com.galu.restaurante.feature.insumos.ui.ComprasScreen
 import com.galu.restaurante.feature.personal.ui.PagosScreen
-
-/** Pestañas de arriba de Finanzas. */
-private enum class TabFinanzas(@param:StringRes val titulo: Int) {
-    RESUMEN(R.string.finanzas_resumen),
-    INGRESOS(R.string.finanzas_ingresos),
-    GASTOS(R.string.finanzas_gastos),
-}
-
-/** Fase en que se completan Resumen e Ingresos. */
-private const val FASE_RESUMEN_INGRESOS = 6
-
-/** Opciones del selector dentro de Gastos. */
-private enum class TipoGastoVista(@param:StringRes val titulo: Int, val fase: Int) {
-    INSUMOS(R.string.gastos_insumos, 3),
-    SUELDOS(R.string.gastos_sueldos, 4),
-    OTROS(R.string.gastos_otros, 6),
-}
+import java.time.LocalDate
 
 /** Finanzas: Resumen · Ingresos · Gastos (Insumos · Sueldos · Otros). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FinanzasScreen(
+    onAbrirDia: (LocalDate) -> Unit,
+    onAbrirCierre: (LocalDate) -> Unit,
     onNuevaCompra: () -> Unit,
     onEditarCompra: (Long) -> Unit,
     onRepetirCompra: (Long) -> Unit,
@@ -54,48 +37,52 @@ fun FinanzasScreen(
     onAbrirUnidades: () -> Unit,
     onNuevoPago: () -> Unit,
     onEditarPago: (Long) -> Unit,
+    onNuevoGasto: () -> Unit,
+    onEditarGasto: (Long) -> Unit,
+    viewModel: FinanzasViewModel = hiltViewModel(),
 ) {
-    var tab by rememberSaveable { mutableIntStateOf(0) }
-    var tipoGasto by rememberSaveable { mutableIntStateOf(0) }
+    val pestana by viewModel.pestana.collectAsStateWithLifecycle()
+    val vistaGastos by viewModel.vistaGastos.collectAsStateWithLifecycle()
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.pestana_finanzas)) }) }) { padding ->
         Column(Modifier.padding(padding)) {
-            PrimaryTabRow(selectedTabIndex = tab) {
-                TabFinanzas.entries.forEachIndexed { indice, opcion ->
+            PrimaryTabRow(selectedTabIndex = pestana.ordinal) {
+                PestanaFinanzas.entries.forEach { opcion ->
                     Tab(
-                        selected = tab == indice,
-                        onClick = { tab = indice },
+                        selected = pestana == opcion,
+                        onClick = { viewModel.elegir(opcion) },
                         text = { Text(stringResource(opcion.titulo)) },
                     )
                 }
             }
-            val actual = TabFinanzas.entries[tab]
-            if (actual == TabFinanzas.GASTOS) {
-                SingleChoiceSegmentedButtonRow(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                ) {
-                    TipoGastoVista.entries.forEachIndexed { indice, opcion ->
-                        SegmentedButton(
-                            selected = tipoGasto == indice,
-                            onClick = { tipoGasto = indice },
-                            shape = SegmentedButtonDefaults.itemShape(indice, TipoGastoVista.entries.size),
-                        ) { Text(stringResource(opcion.titulo)) }
+            when (pestana) {
+                PestanaFinanzas.RESUMEN -> ResumenScreen(onAbrirDia = onAbrirDia)
+                PestanaFinanzas.INGRESOS -> IngresosScreen(onAbrirCierre = onAbrirCierre)
+                PestanaFinanzas.GASTOS -> {
+                    SingleChoiceSegmentedButtonRow(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                    ) {
+                        VistaGastos.entries.forEachIndexed { indice, opcion ->
+                            SegmentedButton(
+                                selected = vistaGastos == opcion,
+                                onClick = { viewModel.elegirGastos(opcion) },
+                                shape = SegmentedButtonDefaults.itemShape(indice, VistaGastos.entries.size),
+                            ) { Text(stringResource(opcion.titulo)) }
+                        }
+                    }
+                    when (vistaGastos) {
+                        VistaGastos.INSUMOS -> ComprasScreen(
+                            onNuevaCompra = onNuevaCompra,
+                            onEditarCompra = onEditarCompra,
+                            onRepetirCompra = onRepetirCompra,
+                            onAbrirInsumos = onAbrirInsumos,
+                            onAbrirUnidades = onAbrirUnidades,
+                        )
+                        VistaGastos.SUELDOS -> PagosScreen(onNuevoPago = onNuevoPago, onEditarPago = onEditarPago)
+                        VistaGastos.OTROS -> GastosOtrosScreen(onNuevoGasto = onNuevoGasto, onEditarGasto = onEditarGasto)
                     }
                 }
-                when (val vista = TipoGastoVista.entries[tipoGasto]) {
-                    TipoGastoVista.INSUMOS -> ComprasScreen(
-                        onNuevaCompra = onNuevaCompra,
-                        onEditarCompra = onEditarCompra,
-                        onRepetirCompra = onRepetirCompra,
-                        onAbrirInsumos = onAbrirInsumos,
-                        onAbrirUnidades = onAbrirUnidades,
-                    )
-                    TipoGastoVista.SUELDOS -> PagosScreen(onNuevoPago = onNuevoPago, onEditarPago = onEditarPago)
-                    else -> EstadoVacio(stringResource(R.string.disponible_en_fase, vista.fase))
-                }
-            } else {
-                EstadoVacio(stringResource(R.string.disponible_en_fase, FASE_RESUMEN_INGRESOS))
             }
         }
     }

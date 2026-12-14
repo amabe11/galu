@@ -73,6 +73,22 @@ abstract class PedidoDao {
     )
     abstract fun observarPendientes(): Flow<List<PedidoConDetalle>>
 
+    /** Cuántos pedidos hay en cada estado pendiente, de cualquier fecha (tarjeta de Hoy). */
+    @Query(
+        "SELECT COUNT(CASE WHEN horaEntrega IS NULL THEN 1 END) AS porEntregar, " +
+            "COUNT(CASE WHEN llevaVajilla = 1 AND fechaRecojo IS NULL THEN 1 END) AS vajillaPorRecoger, " +
+            "COUNT(CASE WHEN montoCobradoCentavos IS NULL THEN 1 END) AS porCobrar FROM pedidos_externos",
+    )
+    abstract fun contarPendientes(): Flow<PendientesPedidos>
+
+    /** Pedidos cobrados en [fecha] (según la fecha de cobro), para el detalle del día. */
+    @Transaction
+    @Query(
+        "SELECT * FROM pedidos_externos WHERE montoCobradoCentavos IS NOT NULL AND fechaCobro = :fecha " +
+            "ORDER BY fecha, horaPedido IS NULL, horaPedido, id",
+    )
+    abstract fun observarCobradosEn(fecha: LocalDate): Flow<List<PedidoConDetalle>>
+
     /** Pedidos en los que el empleado llevó (ese día), recogió la vajilla o cobró en [fecha]. */
     @Transaction
     @Query(

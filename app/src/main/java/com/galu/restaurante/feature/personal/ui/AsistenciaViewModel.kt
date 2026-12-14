@@ -3,6 +3,7 @@ package com.galu.restaurante.feature.personal.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.galu.restaurante.core.domain.Horas
+import com.galu.restaurante.core.ui.Atajos
 import com.galu.restaurante.core.ui.Mensajes
 import com.galu.restaurante.feature.pedidos.data.PedidosRepository
 import com.galu.restaurante.feature.personal.data.AsistenciaDetalle
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -81,6 +83,7 @@ class AsistenciaViewModel @Inject constructor(
     private val asistencia: AsistenciaRepository,
     private val empleados: EmpleadosRepository,
     pedidos: PedidosRepository,
+    atajos: Atajos,
     private val mensajes: Mensajes,
     private val clock: Clock,
 ) : ViewModel() {
@@ -126,6 +129,16 @@ class AsistenciaViewModel @Inject constructor(
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AsistenciaUiState(fecha = hoy))
+
+    init {
+        // Desde Hoy o desde el detalle de un día se puede abrir la asistencia de una fecha.
+        viewModelScope.launch {
+            atajos.fechaAsistenciaPendiente.filterNotNull().collect {
+                cambiarFecha(it)
+                atajos.consumirFechaAsistencia()
+            }
+        }
+    }
 
     fun cambiarFecha(nueva: LocalDate) {
         fecha.value = nueva

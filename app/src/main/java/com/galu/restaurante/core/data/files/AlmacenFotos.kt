@@ -84,6 +84,12 @@ class AlmacenFotos @Inject constructor(
         return FileProvider.getUriForFile(context, AUTORIDAD, archivo)
     }
 
+    /** Borra todas las fotos de los platos y los temporales de la cámara («Borrar todos los datos»). */
+    suspend fun borrarTodas() {
+        withContext(Dispatchers.IO) { carpetaFotos.listFiles()?.forEach(File::delete) }
+        borrarTemporales()
+    }
+
     /** Borra los archivos temporales de la cámara. */
     suspend fun borrarTemporales() {
         withContext(Dispatchers.IO) { carpetaCamara.listFiles()?.forEach(File::delete) }

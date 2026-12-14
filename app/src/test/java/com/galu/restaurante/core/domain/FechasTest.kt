@@ -95,4 +95,19 @@ class FechasTest {
         assertEquals("Diciembre 2026", Fechas.formatoMes(YearMonth.of(2026, 12)))
         assertEquals("Enero 2027", Fechas.formatoMes(YearMonth.of(2027, 1)))
     }
+
+    @Test
+    fun inicialYNombreDelDia() {
+        assertEquals("Lu", Fechas.inicialDia(LocalDate.of(2026, 12, 7)))
+        assertEquals("Sá", Fechas.inicialDia(LocalDate.of(2026, 12, 12)))
+        assertEquals("Do", Fechas.inicialDia(LocalDate.of(2026, 12, 13)))
+        assertEquals("Lunes", Fechas.nombreDia(DayOfWeek.MONDAY))
+        assertEquals("Miércoles", Fechas.nombreDia(DayOfWeek.WEDNESDAY))
+    }
+
+    @Test
+    fun formatoRangoDias() {
+        assertEquals("1–6", Fechas.formatoRangoDias(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 6)))
+        assertEquals("31", Fechas.formatoRangoDias(LocalDate.of(2026, 12, 31), LocalDate.of(2026, 12, 31)))
+    }
 }

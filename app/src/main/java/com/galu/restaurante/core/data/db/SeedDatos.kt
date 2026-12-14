@@ -69,6 +69,11 @@ object SeedDatos : RoomDatabase.Callback() {
 
     override fun onCreate(db: SupportSQLiteDatabase) {
         super.onCreate(db)
+        insertar(db)
+    }
+
+    /** Inserta las unidades y los insumos predefinidos. También se usa al borrar todos los datos. */
+    fun insertar(db: SupportSQLiteDatabase) {
         UNIDADES.forEach { unidad ->
             db.execSQL(
                 "INSERT INTO unidades_medida (nombre, abreviatura, tipo, factorABase, predefinida, activo) " +

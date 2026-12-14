@@ -30,6 +30,17 @@ class PedidosRepository @Inject constructor(
     fun observarDeEmpleadoEnFecha(empleadoId: Long, fecha: LocalDate): Flow<List<PedidoConDetalle>> =
         dao.observarDeEmpleadoEnFecha(empleadoId, fecha)
 
+    fun contarPendientes(): Flow<PendientesPedidos> = dao.contarPendientes()
+
+    fun observarCobradosEn(fecha: LocalDate): Flow<List<PedidoConDetalle>> = dao.observarCobradosEn(fecha)
+
+    /** Suma y cantidad de lo cobrado en pedidos en [fecha] (referencia en el cierre del día). */
+    fun cobradoEnFecha(fecha: LocalDate): Flow<TotalCobrado> = dao.cobradoEnFecha(fecha)
+
+    /** Lo cobrado en pedidos día por día (solo como control: ya está dentro de cada cierre). */
+    fun cobradoPorDiaEntre(desde: LocalDate, hasta: LocalDate): Flow<List<CobradoPorDia>> =
+        dao.cobradoPorDiaEntre(desde, hasta)
+
     fun observarPorId(id: Long): Flow<PedidoConDetalle?> = dao.observarPorId(id)
 
     fun pedidosDeCliente(clienteId: Long): Flow<List<PedidoConDetalle>> = dao.pedidosDeCliente(clienteId)

@@ -22,6 +22,18 @@ data object PlatosRuta
 @Serializable
 data object AjustesRuta
 
+/** Cierre del día [fecha] (epochDay): si ya existe se edita. */
+@Serializable
+data class CierreDiaRuta(val fecha: Long)
+
+/** Crear (id nulo) o editar un otro gasto. */
+@Serializable
+data class GastoOtroEditRuta(val id: Long? = null)
+
+/** Todo lo de un día: cierre, pedidos cobrados, compras, pagos, otros gastos y asistencia. */
+@Serializable
+data class DiaDetalleRuta(val fecha: Long)
+
 /** Crear (id nulo) o editar un plato. */
 @Serializable
 data class PlatoEditRuta(val id: Long? = null)

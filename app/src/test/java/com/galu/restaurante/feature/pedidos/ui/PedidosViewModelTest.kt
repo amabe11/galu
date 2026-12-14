@@ -3,6 +3,8 @@ package com.galu.restaurante.feature.pedidos.ui
 import androidx.lifecycle.SavedStateHandle
 import com.galu.restaurante.R
 import com.galu.restaurante.core.data.db.AppDatabase
+import com.galu.restaurante.core.domain.EstadoPedido
+import com.galu.restaurante.core.ui.Atajos
 import com.galu.restaurante.feature.pedidos.data.MetodoPago
 import com.galu.restaurante.feature.pedidos.data.PedidosRepository
 import com.galu.restaurante.feature.personal.data.AsistenciaRepository
@@ -36,6 +38,7 @@ class PedidosViewModelTest {
 
     private lateinit var db: AppDatabase
     private lateinit var pedidos: PedidosRepository
+    private val atajos = Atajos()
 
     /** El reloj de prueba marca el lunes 7 de diciembre de 2026 a las 12:00. */
     private val hoy = LocalDate.of(2026, 12, 7)
@@ -60,6 +63,7 @@ class PedidosViewModelTest {
             pedidos,
             EmpleadosRepository(db.empleadoDao()),
             AsistenciaRepository(db.asistenciaDao()),
+            atajos,
             relojFijo,
         )
         vm.uiState.first { !it.cargando }
@@ -179,5 +183,14 @@ class PedidosViewModelTest {
         assertEquals("Juan", estado.tarjetas.single().llevo)
         assertEquals(hoy, vm.fechaParaNuevo)
         assertEquals(maria, vm.empleadoDelFiltro)
+    }
+
+    /** Desde Hoy, «Por cobrar 1» abre la pestaña Pedidos con ese filtro, y el pedido se consume. */
+    @Test
+    fun atajoDeHoy_aplicaElFiltro() = runTest {
+        val vm = viewModel()
+        atajos.abrirPedidos(EstadoPedido.POR_COBRAR)
+        vm.uiState.first { it.filtro == FiltroPedidos.POR_COBRAR }
+        assertNull(atajos.filtroPedidosPendiente.value)
     }
 }

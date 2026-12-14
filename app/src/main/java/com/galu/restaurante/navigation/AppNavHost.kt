@@ -33,7 +33,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.galu.restaurante.feature.ajustes.ui.AjustesScreen
+import com.galu.restaurante.feature.finanzas.ui.CierreDiaScreen
+import com.galu.restaurante.feature.finanzas.ui.DiaDetalleScreen
 import com.galu.restaurante.feature.finanzas.ui.FinanzasScreen
+import com.galu.restaurante.feature.finanzas.ui.GastoOtroEditScreen
 import com.galu.restaurante.feature.hoy.ui.HoyScreen
 import com.galu.restaurante.feature.insumos.ui.CompraEditScreen
 import com.galu.restaurante.feature.insumos.ui.InsumoDetalleScreen
@@ -115,7 +118,19 @@ fun AppNavHost(
                 .padding(padding)
                 .consumeWindowInsets(padding),
         ) {
-            composable<HoyRuta> { HoyScreen(onAbrirAjustes = { navController.navigate(AjustesRuta) }) }
+            composable<HoyRuta> {
+                HoyScreen(
+                    onAbrirAjustes = { navController.navigate(AjustesRuta) },
+                    onAbrirCierre = { navController.navigate(CierreDiaRuta(it.toEpochDay())) },
+                    onAbrirDia = { navController.navigate(DiaDetalleRuta(it.toEpochDay())) },
+                    onIrAPedidos = { navController.irAPestana(Pestana.PEDIDOS) },
+                    onIrAPersonal = { navController.irAPestana(Pestana.PERSONAL) },
+                    onIrAFinanzas = { navController.irAPestana(Pestana.FINANZAS) },
+                    onNuevoPedido = { navController.navigate(PedidoEditRuta(fecha = it.toEpochDay())) },
+                    onNuevaCompra = { navController.navigate(CompraEditRuta()) },
+                    onNuevoGasto = { navController.navigate(GastoOtroEditRuta()) },
+                )
+            }
             composable<PedidosRuta> {
                 PedidosScreen(
                     onNuevoPedido = { fecha, empleadoId ->
@@ -127,6 +142,8 @@ fun AppNavHost(
             }
             composable<FinanzasRuta> {
                 FinanzasScreen(
+                    onAbrirDia = { navController.navigate(DiaDetalleRuta(it.toEpochDay())) },
+                    onAbrirCierre = { navController.navigate(CierreDiaRuta(it.toEpochDay())) },
                     onNuevaCompra = { navController.navigate(CompraEditRuta()) },
                     onEditarCompra = { navController.navigate(CompraEditRuta(id = it)) },
                     onRepetirCompra = { navController.navigate(CompraEditRuta(copiarDeId = it)) },
@@ -134,6 +151,21 @@ fun AppNavHost(
                     onAbrirUnidades = { navController.navigate(UnidadesRuta) },
                     onNuevoPago = { navController.navigate(PagoEditRuta()) },
                     onEditarPago = { navController.navigate(PagoEditRuta(id = it)) },
+                    onNuevoGasto = { navController.navigate(GastoOtroEditRuta()) },
+                    onEditarGasto = { navController.navigate(GastoOtroEditRuta(id = it)) },
+                )
+            }
+            composable<CierreDiaRuta> { entrada -> CierreDiaScreen(onVolver = { navController.volverDesde(entrada) }) }
+            composable<GastoOtroEditRuta> { entrada -> GastoOtroEditScreen(onVolver = { navController.volverDesde(entrada) }) }
+            composable<DiaDetalleRuta> { entrada ->
+                DiaDetalleScreen(
+                    onVolver = { navController.volverDesde(entrada) },
+                    onAbrirCierre = { navController.navigate(CierreDiaRuta(it.toEpochDay())) },
+                    onEditarPedido = { navController.navigate(PedidoEditRuta(id = it)) },
+                    onEditarCompra = { navController.navigate(CompraEditRuta(id = it)) },
+                    onEditarPago = { navController.navigate(PagoEditRuta(id = it)) },
+                    onEditarGasto = { navController.navigate(GastoOtroEditRuta(id = it)) },
+                    onIrAPersonal = { navController.irAPestana(Pestana.PERSONAL) },
                 )
             }
             composable<PersonalRuta> {
@@ -236,7 +268,13 @@ fun AppNavHost(
                     },
                 )
             }
-            composable<AjustesRuta> { entrada -> AjustesScreen(onVolver = { navController.volverDesde(entrada) }) }
+            composable<AjustesRuta> { entrada ->
+                AjustesScreen(
+                    onVolver = { navController.volverDesde(entrada) },
+                    onAbrirUnidades = { navController.navigate(UnidadesRuta) },
+                    onAbrirInsumos = { navController.navigate(InsumosRuta) },
+                )
+            }
         }
     }
 }

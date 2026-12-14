@@ -15,6 +15,7 @@ object Fechas {
 
     private val DIAS = listOf("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
     private val DIAS_CORTOS = listOf("lun", "mar", "mié", "jue", "vie", "sáb", "dom")
+    private val INICIALES = listOf("Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do")
     private val MESES = listOf(
         "enero", "febrero", "marzo", "abril", "mayo", "junio",
         "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
@@ -86,6 +87,16 @@ object Fechas {
         val hasta = "${diaCorto(fin)} ${fin.dayOfMonth} ${mesCorto(fin.monthValue)} ${fin.year}"
         return "$desde – $hasta"
     }
+
+    /** «Lu», «Ma», «Mi»… para las barras del gráfico de una semana. */
+    fun inicialDia(fecha: LocalDate): String = INICIALES[fecha.dayOfWeek.value - 1]
+
+    /** «Lunes», «Domingo»… (para elegir el primer día de la semana). */
+    fun nombreDia(dia: DayOfWeek): String = DIAS[dia.value - 1].mayusculaInicial()
+
+    /** «1–6», o «31» si es un solo día: un tramo dentro de un mes (gráfico del mes). */
+    fun formatoRangoDias(inicio: LocalDate, fin: LocalDate): String =
+        if (inicio == fin) "${inicio.dayOfMonth}" else "${inicio.dayOfMonth}–${fin.dayOfMonth}"
 
     /** «Diciembre 2026». */
     fun formatoMes(mes: YearMonth): String =

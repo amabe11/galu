@@ -1,6 +1,7 @@
 package com.galu.restaurante.feature.personal.ui
 
 import com.galu.restaurante.core.data.db.AppDatabase
+import com.galu.restaurante.core.ui.Atajos
 import com.galu.restaurante.core.ui.Mensajes
 import com.galu.restaurante.feature.pedidos.data.PedidosRepository
 import com.galu.restaurante.feature.personal.data.AsistenciaDetalle
@@ -36,6 +37,7 @@ class AsistenciaViewModelTest {
 
     private lateinit var db: AppDatabase
     private lateinit var mensajes: Mensajes
+    private val atajos = Atajos()
 
     /** El reloj de prueba marca el lunes 7 de diciembre de 2026 a las 12:00. */
     private val hoy = LocalDate.of(2026, 12, 7)
@@ -55,6 +57,7 @@ class AsistenciaViewModelTest {
             AsistenciaRepository(db.asistenciaDao()),
             EmpleadosRepository(db.empleadoDao()),
             PedidosRepository(db, db.pedidoDao(), db.platoDao(), relojFijo),
+            atajos,
             mensajes,
             relojFijo,
         )
@@ -192,5 +195,15 @@ class AsistenciaViewModelTest {
         assertEquals(AvisoHoras.FALTA_HORA, avisoHoras(null, ocho, esHoy = true))
         assertEquals(AvisoHoras.FALTA_HORA, avisoHoras(ocho, null, esHoy = false))
         assertNull(avisoHoras(ocho, LocalTime.of(16, 0), esHoy = false))
+    }
+
+    /** Desde el detalle de un día, «Asistencia» abre Personal › Asistencia en esa fecha. */
+    @Test
+    fun atajo_cambiaLaFecha() = runTest {
+        val vm = viewModel()
+        val viernes = hoy.minusDays(3)
+        atajos.abrirAsistencia(viernes)
+        vm.uiState.first { it.fecha == viernes && !it.cargando }
+        assertNull(atajos.fechaAsistenciaPendiente.value)
     }
 }

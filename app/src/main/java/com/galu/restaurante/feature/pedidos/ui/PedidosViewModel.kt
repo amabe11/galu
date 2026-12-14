@@ -8,6 +8,7 @@ import com.galu.restaurante.R
 import com.galu.restaurante.core.domain.CalculadoraPedido
 import com.galu.restaurante.core.domain.Dinero
 import com.galu.restaurante.core.domain.EstadoPedido
+import com.galu.restaurante.core.ui.Atajos
 import com.galu.restaurante.feature.pedidos.data.CobroAlRecoger
 import com.galu.restaurante.feature.pedidos.data.MetodoPago
 import com.galu.restaurante.feature.pedidos.data.PedidoConDetalle
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -109,6 +111,7 @@ class PedidosViewModel @Inject constructor(
     private val pedidos: PedidosRepository,
     private val empleados: EmpleadosRepository,
     private val asistencia: AsistenciaRepository,
+    atajos: Atajos,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -173,6 +176,18 @@ class PedidosViewModel @Inject constructor(
         get() = if (empleadoId != null || filtro.value == FiltroPedidos.DEL_DIA) fecha.value else null
 
     val empleadoDelFiltro: Long? get() = empleadoId
+
+    init {
+        // Desde Hoy, cada cantidad de pendientes abre la pestaña con ese filtro.
+        if (empleadoId == null) {
+            viewModelScope.launch {
+                atajos.filtroPedidosPendiente.filterNotNull().collect { estado ->
+                    filtro.value = FiltroPedidos.entries.first { it.estado == estado }
+                    atajos.consumirFiltroPedidos()
+                }
+            }
+        }
+    }
 
     fun cambiarFecha(nueva: LocalDate) {
         fecha.value = nueva

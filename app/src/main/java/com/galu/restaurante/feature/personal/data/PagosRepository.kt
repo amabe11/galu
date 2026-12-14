@@ -1,6 +1,7 @@
 package com.galu.restaurante.feature.personal.data
 
 import android.database.sqlite.SQLiteConstraintException
+import com.galu.restaurante.core.data.TotalPorDia
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 import java.time.YearMonth
@@ -12,6 +13,9 @@ import javax.inject.Singleton
 class PagosRepository @Inject constructor(private val dao: PagoEmpleadoDao) {
 
     fun observarEntre(desde: LocalDate, hasta: LocalDate): Flow<List<PagoDetalle>> = dao.observarEntre(desde, hasta)
+
+    /** Pagos por día, según la fecha en que se pagaron (así cuentan como gasto en Finanzas). */
+    fun totalPorDiaEntre(desde: LocalDate, hasta: LocalDate): Flow<List<TotalPorDia>> = dao.totalPorDiaEntre(desde, hasta)
 
     fun totalEntre(desde: LocalDate, hasta: LocalDate): Flow<Long> = dao.totalEntre(desde, hasta)
 

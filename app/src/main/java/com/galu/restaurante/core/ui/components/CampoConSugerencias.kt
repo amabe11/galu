@@ -37,6 +37,8 @@ fun CampoConSugerencias(
     sugerencias: List<String>,
     etiqueta: String,
     modifier: Modifier = Modifier,
+    error: String? = null,
+    ayuda: String? = null,
 ) {
     var expandido by remember { mutableStateOf(false) }
     // El campo guarda también la posición del cursor. Si el texto cambia desde afuera (al cargar
@@ -62,6 +64,8 @@ fun CampoConSugerencias(
                 }
             },
             label = { Text(etiqueta) },
+            isError = error != null,
+            supportingText = (error ?: ayuda)?.let { { Text(it) } },
             singleLine = true,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,
