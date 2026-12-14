@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -76,6 +77,7 @@ fun ResumenScreen(
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     val resumen = estado.resumen
+    val mostrarTabla = LocalDensity.current.fontScale < 1.5f
     var menu by rememberSaveable { mutableStateOf(false) }
 
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -135,20 +137,23 @@ fun ResumenScreen(
                 )
             }
         }
-        item(key = "encabezado") {
-            FilaTabla(
-                dia = stringResource(R.string.resumen_col_dia),
-                ingresos = { Celda(stringResource(R.string.resumen_ingresos), estiloEncabezado()) },
-                gastos = stringResource(R.string.resumen_gastos),
-                neto = stringResource(R.string.resumen_col_neto),
-                estilo = estiloEncabezado(),
-            )
-            HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+        if (mostrarTabla) {
+            item(key = "encabezado") {
+                FilaTabla(
+                    dia = stringResource(R.string.resumen_col_dia),
+                    ingresos = { Celda(stringResource(R.string.resumen_ingresos), estiloEncabezado()) },
+                    gastos = stringResource(R.string.resumen_gastos),
+                    neto = stringResource(R.string.resumen_col_neto),
+                    estilo = estiloEncabezado(),
+                )
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+            }
         }
         items(estado.filas, key = { it.fecha.toEpochDay() }) { fila ->
-            FilaDia(fila = fila, onClick = { onAbrirDia(fila.fecha) })
+            if (mostrarTabla) FilaDia(fila) { onAbrirDia(fila.fecha) }
+            else DiaConLetraGrande(fila) { onAbrirDia(fila.fecha) }
         }
-        item(key = "total") {
+        if (mostrarTabla) item(key = "total") {
             HorizontalDivider(Modifier.padding(horizontal = 16.dp))
             val estilo = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
             FilaTabla(
@@ -189,13 +194,15 @@ private fun Totales(resumen: ResumenPeriodo, modifier: Modifier = Modifier) {
 
 @Composable
 private fun LineaTotal(titulo: String, centavos: Long, destacado: Boolean = false) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+    val etiqueta: @Composable (Modifier) -> Unit = { modifier ->
         Text(
             text = titulo,
             style = if (destacado) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
             fontWeight = if (destacado) FontWeight.Bold else null,
-            modifier = Modifier.weight(1f),
+            modifier = modifier,
         )
+    }
+    val importe: @Composable () -> Unit = {
         Text(
             text = Dinero.formatear(centavos),
             style = if (destacado) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
@@ -203,6 +210,41 @@ private fun LineaTotal(titulo: String, centavos: Long, destacado: Boolean = fals
             color = colorMonto(centavos),
         )
     }
+    if (LocalDensity.current.fontScale >= 1.5f) {
+        Column(Modifier.fillMaxWidth()) {
+            etiqueta(Modifier)
+            importe()
+        }
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            etiqueta(Modifier.weight(1f))
+            importe()
+        }
+    }
+}
+
+@Composable
+private fun DiaConLetraGrande(fila: FilaResumen, onClick: () -> Unit) {
+    val abrir = if (fila.esFuturo) Modifier else Modifier.clickable(onClick = onClick)
+    Column(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).then(abrir).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(fila.dia, style = MaterialTheme.typography.titleMedium)
+        if (!fila.esFuturo) {
+            val ingresos = fila.ingresosCentavos
+            if (ingresos != null) ImporteDia(R.string.resumen_ingresos, ingresos)
+            if (fila.faltaCierre) Text(stringResource(R.string.falta_cierre_aviso), color = MaterialTheme.colorScheme.error)
+            ImporteDia(R.string.resumen_gastos, fila.gastosCentavos)
+            ImporteDia(R.string.resumen_col_neto, fila.netoCentavos, colorMonto(fila.netoCentavos))
+        }
+        HorizontalDivider()
+    }
+}
+
+@Composable
+private fun ImporteDia(@androidx.annotation.StringRes etiqueta: Int, monto: Long, color: Color = Color.Unspecified) {
+    Text(stringResource(R.string.resumen_dato_dia, stringResource(etiqueta), Dinero.formatear(monto)), color = color)
 }
 
 /** Fila de un día. Los días futuros van en gris y no se pueden tocar. */

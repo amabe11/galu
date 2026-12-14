@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -6,6 +8,19 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
 }
+
+val rutaFirma = providers.environmentVariable("GALU_KEYSTORE_PROPERTIES").orNull
+val archivoFirma = rutaFirma?.let { file(it) }
+    ?: file("${System.getProperty("user.home")}/Documents/llaves/keystore.properties")
+require(rutaFirma == null || archivoFirma.isFile) { "No se encontró GALU_KEYSTORE_PROPERTIES." }
+val propiedadesFirma = if (archivoFirma.isFile) {
+    Properties().apply { archivoFirma.inputStream().use { load(it) } }
+} else {
+    null
+}
+
+fun Properties.valorFirma(clave: String): String =
+    requireNotNull(getProperty(clave)?.takeIf { it.isNotBlank() }) { "Falta $clave en keystore.properties." }
 
 android {
     namespace = "com.galu.restaurante"
@@ -18,16 +33,24 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    val firmaRelease = propiedadesFirma?.let { propiedades ->
+        signingConfigs.create("galuRelease") {
+            storeFile = archivoFirma.parentFile.resolve(propiedades.valorFirma("storeFile"))
+            storePassword = propiedades.valorFirma("storePassword")
+            keyAlias = propiedades.valorFirma("keyAlias")
+            keyPassword = propiedades.valorFirma("keyPassword")
+        }
+    }
     buildTypes {
         release {
+            signingConfig = firmaRelease
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }
@@ -88,6 +111,7 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.room.testing)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

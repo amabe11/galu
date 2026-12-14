@@ -37,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -64,6 +65,7 @@ fun HoyScreen(
     viewModel: HoyViewModel = hiltViewModel(),
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
+    val letraGrande = LocalDensity.current.fontScale >= 1.5f
     val abrirPendientes = { pendiente: EstadoPedido ->
         viewModel.abrirPendientes(pendiente)
         onIrAPedidos()
@@ -79,7 +81,7 @@ fun HoyScreen(
                 title = {
                     Column {
                         Text(estado.nombreRestaurante)
-                        Text(
+                        if (!letraGrande) Text(
                             text = estado.fechaTexto,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -109,6 +111,11 @@ fun HoyScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (letraGrande) Text(
+                estado.fechaTexto,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             RecordatorioRespaldo(onAbrirRespaldo)
             // Ingresos de hoy (el cierre).
             Tarjeta(R.string.hoy_ingresos, onClick = { onAbrirCierre(estado.fecha) }) {

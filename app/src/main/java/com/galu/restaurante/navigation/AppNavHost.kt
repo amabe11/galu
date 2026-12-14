@@ -17,7 +17,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -100,13 +102,16 @@ fun AppNavHost(
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
             if (enPestana) {
+                val mostrarEtiquetas = LocalDensity.current.fontScale < 1.5f
                 NavigationBar {
                     Pestana.entries.forEach { pestana ->
+                        val etiqueta = stringResource(pestana.etiqueta)
                         NavigationBarItem(
                             selected = destino.esPestana(pestana),
                             onClick = { navController.irAPestana(pestana) },
-                            icon = { Icon(pestana.icono, contentDescription = null) },
-                            label = { Text(stringResource(pestana.etiqueta)) },
+                            modifier = Modifier.testTag("pestana_${pestana.name}"),
+                            icon = { Icon(pestana.icono, contentDescription = if (mostrarEtiquetas) null else etiqueta) },
+                            label = if (mostrarEtiquetas) ({ Text(etiqueta) }) else null,
                         )
                     }
                 }

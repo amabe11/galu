@@ -29,10 +29,11 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
-        Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.NOMBRE_ARCHIVO)
+        crearBase(context, AppDatabase.NOMBRE_ARCHIVO)
+
+    internal fun crearBase(context: Context, nombre: String): AppDatabase =
+        Room.databaseBuilder(context, AppDatabase::class.java, nombre)
             .addCallback(SeedDatos)
-            // Permitido solo hasta la Fase 9 (CLAUDE.md §6): todavía no hay datos reales.
-            .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
 
     @Provides fun providePlatoDao(db: AppDatabase): PlatoDao = db.platoDao()

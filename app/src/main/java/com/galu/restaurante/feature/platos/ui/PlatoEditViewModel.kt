@@ -110,7 +110,7 @@ class PlatoEditViewModel @Inject constructor(
     fun fotoElegida(uri: Uri) = procesarFoto(uri)
 
     /** Prepara el archivo donde la cámara va a guardar la foto. */
-    fun prepararCamara(): Uri = repository.crearUriCamara().also { uriCamara = it }
+    suspend fun prepararCamara(): Uri = repository.crearUriCamara().also { uriCamara = it }
 
     /** La cámara terminó: si sacó la foto, se procesa; siempre se borra el archivo temporal. */
     fun fotoDeCamara(exito: Boolean) {
@@ -126,6 +126,8 @@ class PlatoEditViewModel @Inject constructor(
         uriCamara = null
         _uiState.update { it.copy(aviso = R.string.plato_sin_camara) }
     }
+
+    fun errorFoto() = _uiState.update { it.copy(aviso = R.string.plato_error_foto) }
 
     fun quitarFoto() {
         descartarPendiente()

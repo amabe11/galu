@@ -84,11 +84,8 @@ com/galu/restaurante/
 - Las claves foráneas son `RESTRICT`. Las excepciones son `pedido_items.pedidoId` (`CASCADE`) e `insumos.unidadPreferidaId` (`SET NULL`). Las columnas de fecha y las claves foráneas llevan índice.
 - Platos, insumos, unidades, empleados y clientes que ya tienen historial **no se borran: se desactivan** (`activo = false`). El repositorio revisa el historial antes de borrar (ESPECIFICACION §4.4).
 - Los registros (compras, pedidos, cierres, pagos, asistencias y otros gastos) se borran con confirmación y un Snackbar «Deshacer».
-- **Migraciones:**
-  - Hasta la Fase 9 se puede usar `fallbackToDestructiveMigration(dropAllTables = true)`, porque todavía no hay datos reales.
-  - **Desde la Fase 9 está PROHIBIDO.** Todo cambio de esquema sube `version` y lleva `AutoMigration` o `Migration`, con su test.
-  - Si el usuario avisa que ya está usando la app con datos reales, esta regla se aplica de inmediato.
-  - Una migración nunca puede borrar datos del usuario.
+- **Migraciones obligatorias desde la Fase 9.** El esquema inicial de producción es la versión 1. Todo cambio de esquema sube `version` y lleva `AutoMigration` o `Migration`, con su test.
+- La app conserva la base cuando falta una migración. Las migraciones deben preservar los datos del usuario.
 
 ## 7. Fotos y permisos
 - Las fotos se copian a `filesDir/fotos/` con el nombre `plato_<id>_<timestamp>.jpg`:
@@ -178,7 +175,7 @@ Proyecto en `C:\Users\alejo\Documents\galu-app`. `JAVA_HOME` apunta a un JDK 25 
   - 6 (finanzas y Hoy: cierre del día, Ingresos, Gastos › Otros, Resumen semanal y mensual con gráfico, detalle del día, pantalla Hoy, Ajustes y datos de prueba en debug).
   - 7 (respaldo automático de Android, ZIP manual, restauración, recordatorio en Hoy y exportación a CSV).
   - 8 (búsqueda de fotos en Wikipedia desde Platos, vista previa y descripción opcional).
-- Siguiente fase: 9.
+- Fase actual: 9. Pulido y protección de datos implementados. Quedan pendientes la firma definitiva y la puesta en servicio en el celular del restaurante.
 - ¿Ya se usa la app con datos reales?: no.
 - Notas:
   - AGP 9.5.3 trae **Kotlin 2.2.10**. Las bibliotecas que en su versión más nueva exigen Kotlin 2.3 o más quedaron en su última versión compatible: Hilt 2.59.2, kotlinx-serialization-json 1.9.0 y Coil 3.3.0. KSP 2.3.15 funciona. Antes de subir una versión, revisar qué `kotlin-stdlib` pide.
@@ -225,3 +222,7 @@ Proyecto en `C:\Users\alejo\Documents\galu-app`. `JAVA_HOME` apunta a un JDK 25 
   - Fotos de Wikipedia: `FotosInternetRepository` usa Retrofit y el mismo cliente HTTPS de OkHttp que Coil. Prioriza la clave del catálogo, admite miniaturas de `thumb.wikimedia.org` y `upload.wikimedia.org`, y usa el tamaño original si falla la descarga de 960 px.
   - La vista previa se transfiere al borrador del plato. Guardar confirma el cambio y reemplaza el archivo anterior. Salir sin guardar descarta la foto nueva. La búsqueda se hace plato por plato.
   - Verificación de la Fase 8: 281 tests y APK debug. En el emulador se comprobó la búsqueda, el guardado local, el aviso en modo avión y el descarte de una foto sin cambiar la anterior.
+  - Fase 9: ícono adaptativo de Galu, ayuda y versión en Ajustes, presentaciones adaptadas a letra grande, tamaño de imagen según el espacio visible y StrictMode en debug.
+  - El esquema Room de producción empieza en la versión 1. Las pruebas de instrumentación abren ese esquema y verifican que los datos sobrevivan a un intento con una versión incompatible.
+  - Release 1.0.0 con R8 y configuración de firma externa. Los pasos de firma y actualización están en `docs/fases/09-pulido-entrega.md`.
+  - Verificación de la Fase 9: 281 tests unitarios y 3 instrumentados. En el emulador se probó la release con datos de prueba, la restauración del ZIP, el guardado de una foto de Wikipedia y la exportación del resumen en CSV. La actualización de prueba de 1.0.0 a 1.0.1 conservó los registros y la foto. Se revisó el editor con letra al 200 % y modo oscuro.

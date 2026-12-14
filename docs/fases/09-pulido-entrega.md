@@ -42,11 +42,25 @@
 - Activar la reducción de código de R8 con el DSL que ya trae el proyecto (AGP 9: bloque `optimization { enable = true }` en `release`, reglas en `app/src/main/keepRules/`), con las reglas que hagan falta (kotlinx.serialization y, si existe la Fase 8, Retrofit).
 - **Probar el APK release, no solo el debug.** R8 puede romper la lectura del catálogo JSON y la integración con Wikipedia.
 
+#### Configuración local de la firma
+
+Gradle busca `C:\Users\alejo\Documents\llaves\keystore.properties`. Si guardas el archivo en otro lugar, indica su ruta con la variable `GALU_KEYSTORE_PROPERTIES`. Crea el archivo en tu equipo junto a la llave.
+
+```properties
+storeFile=galu-release.jks
+storePassword=<contraseña del almacén>
+keyAlias=galu
+keyPassword=<contraseña de la clave>
+```
+
+Usa los valores que elegiste en Android Studio. `storeFile` puede ser un nombre relativo al archivo de propiedades. Guarda una segunda copia de la llave y las contraseñas en un lugar seguro. Ejecuta `.\gradlew.bat --no-configuration-cache :app:assembleRelease` y verifica `app/build/outputs/apk/release/app-release.apk` con `apksigner verify --print-certs`. En una máquina sin la configuración de firma, Gradle genera `app-release-unsigned.apk`.
+
 > ⚠ Si se pierde la llave de firma, no se podrá actualizar la app instalada sin desinstalarla, y al desinstalar se borran los datos. Por eso la llave y sus contraseñas se guardan en dos lugares.
 
 ### 6. Instalar en el celular del restaurante
-- Con cable: `adb install app-release.apk`. Si no, copiar el APK al celular y abrirlo, permitiendo «instalar apps de origen desconocido».
+- Con cable, usa `adb install -r app-release.apk`. También puedes copiar el APK al celular y abrirlo, permitiendo «instalar apps de origen desconocido».
 - Las actualizaciones futuras se instalan **encima** de la versión anterior, subiendo `versionCode` y sin desinstalar, para conservar los datos.
+- Si el teléfono tiene una versión firmada con otra llave, Android rechazará la instalación encima. Antes de quitarla, guarda y verifica un respaldo ZIP en un lugar accesible desde la versión release.
 
 ## Tests que tienen que existir
 - Que todos los tests anteriores sigan pasando.

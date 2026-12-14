@@ -90,10 +90,10 @@ class AlmacenFotos @Inject constructor(
     }
 
     /** Crea un archivo vacío en `cacheDir/camara/` y devuelve su `content://` para `TakePicture`. */
-    fun crearUriTemporal(): Uri {
+    suspend fun crearUriTemporal(): Uri = withContext(Dispatchers.IO) {
         carpetaCamara.mkdirs()
         val archivo = File.createTempFile("camara_", ".jpg", carpetaCamara)
-        return FileProvider.getUriForFile(context, AUTORIDAD, archivo)
+        FileProvider.getUriForFile(context, AUTORIDAD, archivo)
     }
 
     /** Borra todas las fotos de los platos y los temporales de la cámara («Borrar todos los datos»). */

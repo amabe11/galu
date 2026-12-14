@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,9 +35,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -51,6 +53,8 @@ import com.galu.restaurante.core.ui.components.DialogoConfirmacion
 import com.galu.restaurante.core.ui.components.FilaInterruptor
 import com.galu.restaurante.core.ui.components.MenuBorrar
 import com.galu.restaurante.core.ui.components.SelectorBuscable
+import kotlinx.coroutines.launch
+import java.io.IOException
 
 /** Crear o editar un plato: foto, nombre, categoría, precio, descripción y si está activo. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,6 +67,7 @@ fun PlatoEditScreen(
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     val avisos = remember { SnackbarHostState() }
     val recursos = LocalResources.current
+    val ventana = rememberCoroutineScope()
 
     LaunchedEffect(estado.terminado) { if (estado.terminado) onVolver() }
     LaunchedEffect(estado.aviso) {
@@ -117,10 +122,14 @@ fun PlatoEditScreen(
                     galeria.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 },
                 onCamara = {
-                    try {
-                        camara.launch(viewModel.prepararCamara())
-                    } catch (_: ActivityNotFoundException) {
-                        viewModel.camaraNoDisponible()
+                    ventana.launch {
+                        try {
+                            camara.launch(viewModel.prepararCamara())
+                        } catch (_: ActivityNotFoundException) {
+                            viewModel.camaraNoDisponible()
+                        } catch (_: IOException) {
+                            viewModel.errorFoto()
+                        }
                     }
                 },
                 onQuitar = viewModel::quitarFoto,
@@ -213,7 +222,11 @@ private fun SeccionFoto(
         )
         if (procesando) CircularProgressIndicator()
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.5f) 1 else 3,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         OutlinedButton(onClick = onGaleria, enabled = !procesando, contentPadding = BOTON_FOTO_RELLENO, modifier = Modifier.weight(1f)) {
             Icon(Icons.Filled.PhotoLibrary, contentDescription = null)
             Text(stringResource(R.string.foto_galeria), Modifier.padding(start = 6.dp))

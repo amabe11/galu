@@ -3,6 +3,7 @@ package com.galu.restaurante.feature.ajustes.ui
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -16,6 +17,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.DeleteForever
@@ -44,6 +46,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,6 +78,7 @@ fun AjustesScreen(
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
     val seccionRespaldo = remember { BringIntoViewRequester() }
     var seccionColocada by remember { mutableStateOf(false) }
+    var mostrarAyuda by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(mostrarRespaldo, seccionColocada) {
         if (mostrarRespaldo && seccionColocada) seccionRespaldo.bringIntoView()
     }
@@ -132,7 +136,10 @@ fun AjustesScreen(
                 )
             }
             HorizontalDivider()
-            Opcion(Icons.Filled.Info, stringResource(R.string.ajustes_version, estado.version), null, null)
+            Opcion(Icons.AutoMirrored.Filled.HelpOutline, stringResource(R.string.ajustes_ayuda), null,
+                { mostrarAyuda = true }, flecha = true)
+            Opcion(Icons.Filled.Info, stringResource(R.string.ajustes_acerca_de),
+                stringResource(R.string.ajustes_version, estado.version), null)
         }
     }
 
@@ -147,8 +154,28 @@ fun AjustesScreen(
         )
         null -> Unit
     }
+    if (mostrarAyuda) DialogoAyuda { mostrarAyuda = false }
     DialogosRespaldo(respaldo)
 }
+
+@Composable
+private fun DialogoAyuda(cerrar: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = cerrar,
+        title = { Text(stringResource(R.string.ajustes_ayuda)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                for (consejo in CONSEJOS) Text(stringResource(consejo))
+            }
+        },
+        confirmButton = { TextButton(onClick = cerrar) { Text(stringResource(R.string.ajustes_cerrar_ayuda)) } },
+    )
+}
+
+private val CONSEJOS = listOf(
+    R.string.ayuda_cierre, R.string.ayuda_pedidos, R.string.ayuda_sueldos,
+    R.string.ayuda_asistencia, R.string.ayuda_respaldo, R.string.ayuda_csv,
+)
 
 @Composable
 private fun Seccion(@StringRes titulo: Int) {
@@ -207,7 +234,7 @@ private fun DialogoPrimerDia(actual: DayOfWeek, onElegir: (DayOfWeek) -> Unit, o
         onDismissRequest = onCancelar,
         title = { Text(stringResource(R.string.ajustes_primer_dia)) },
         text = {
-            Column(Modifier.selectableGroup()) {
+            Column(Modifier.selectableGroup().verticalScroll(rememberScrollState())) {
                 DayOfWeek.entries.forEach { dia ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

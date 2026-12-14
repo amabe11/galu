@@ -41,7 +41,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -51,7 +50,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import com.galu.restaurante.R
 import com.galu.restaurante.feature.platos.data.FotoSugerida
 
@@ -136,10 +134,8 @@ fun BuscarFotoScreen(
 @Composable
 private fun TarjetaFoto(foto: FotoSugerida, habilitada: Boolean, onClick: () -> Unit) {
     Card(Modifier.fillMaxWidth().clickable(enabled = habilitada, onClick = onClick)) {
-        AsyncImage(
-            model = foto.miniatura.toString(),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
+        ImagenPlato(
+            modelo = foto.miniatura.toString(),
             modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f),
         )
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

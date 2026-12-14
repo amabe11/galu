@@ -551,6 +551,16 @@
     <string name="csv_guardado">CSV guardado.</string>
     <string name="csv_error">No se pudo exportar el CSV. Revisa el espacio disponible y vuelve a intentar.</string>
     <string name="ajustes_version">Versión %1$s</string>
+    <string name="ajustes_acerca_de">Acerca de Galu</string>
+    <string name="ajustes_ayuda">Cómo usar la app</string>
+    <string name="ajustes_cerrar_ayuda">Cerrar</string>
+    <string name="ayuda_cierre">Al cerrar el día, registra todo lo vendido, incluidos los pedidos de afuera.</string>
+    <string name="ayuda_pedidos">En Pedidos puedes revisar qué falta entregar, cobrar o recoger.</string>
+    <string name="ayuda_sueldos">Registra cada sueldo en la fecha en que lo pagas. Consulta el resumen mensual para ver el impacto completo.</string>
+    <string name="ayuda_asistencia">Anota quién vino y sus horarios en Personal → Asistencia.</string>
+    <string name="ayuda_respaldo">Haz un respaldo cada semana y guarda el archivo fuera de este celular.</string>
+    <string name="ayuda_csv">Para abrir tus registros en Excel, usa Exportar a Excel (CSV) en Ajustes.</string>
+    <string name="resumen_dato_dia">%1$s · %2$s</string>
     <string name="ajustes_pruebas">Solo para pruebas</string>
     <string name="ajustes_cargar_prueba">Cargar datos de prueba</string>
     <string name="ajustes_cargar_prueba_ayuda">Agrega 5 semanas de datos inventados para probar la app.</string>

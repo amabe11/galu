@@ -53,7 +53,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -61,7 +60,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import com.galu.restaurante.R
 import com.galu.restaurante.core.domain.Dinero
 import com.galu.restaurante.core.ui.components.EstadoVacio
@@ -301,12 +299,7 @@ private fun TarjetaPlato(plato: PlatoEntity, onClick: () -> Unit) {
 @Composable
 internal fun FotoPlato(ruta: String?, modifier: Modifier = Modifier) {
     if (ruta != null) {
-        AsyncImage(
-            model = File(ruta),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = modifier,
-        )
+        ImagenPlato(File(ruta), modifier)
     } else {
         Box(
             modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant),

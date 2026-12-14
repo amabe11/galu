@@ -67,7 +67,7 @@ class PlatosRepository @Inject constructor(
     suspend fun descartarFoto(ruta: String) = almacenFotos.borrar(ruta)
 
     /** `content://` temporal para que la cámara guarde la foto. */
-    fun crearUriCamara(): Uri = almacenFotos.crearUriTemporal()
+    suspend fun crearUriCamara(): Uri = almacenFotos.crearUriTemporal()
 
     suspend fun borrarTemporalesCamara() = almacenFotos.borrarTemporales()
 
